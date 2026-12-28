@@ -20,8 +20,7 @@ from typing import Any
 
 import httpx
 
-from backend.ai.effort import ollama_think, responses_effort
-from backend.ai.ollama_loading import ensure_loaded
+from backend.ai.effort import responses_effort
 from backend.ai.providers import ProviderConfig, provider_config
 from backend.ai.report_validation import (
     SALVAGEABLE_WARNINGS,
@@ -32,6 +31,7 @@ from backend.ai.report_validation import (
     report_response_schema,
     validate_report,
 )
+from backend.ai.server_loading import ensure_loaded
 from backend.config import Settings
 from backend.config import settings as default_settings
 from backend.core.contracts import (
@@ -118,41 +118,6 @@ class _AIResponseError(ValueError):
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason
-
-
-# Recognize technical failures without retaining Ollama's free-form error message.
-def _ollama_error_reason(error: Any) -> str:
-    message = error.get("message") if isinstance(error, dict) else error
-    lowered = message.lower() if isinstance(message, str) else ""
-    if "prediction aborted, token repeat limit reached" in lowered:
-        return "repetition_limit"
-    if "model" in lowered and "not found" in lowered:
-        return "model_not_found"
-    if any(
-        marker in lowered
-        for marker in (
-            "exceeds the available context",
-            "input length exceeds the context",
-            "context size has been exceeded",
-            "context window is full",
-            "context length exceeded",
-            "maximum context length",
-            "context_length_exceeded",
-            "context shift is disabled",
-            "prompt is too long",
-        )
-    ):
-        return "context_limit"
-    if any(
-        marker in lowered
-        for marker in ("out of memory", "not enough memory", "cannot allocate memory")
-    ):
-        return "memory_exhausted"
-    if "cuda error" in lowered:
-        return "gpu_error"
-    if any(marker in lowered for marker in ("failed to load model", "error loading model")):
-        return "model_load_failed"
-    return "provider_error"
 
 
 # vLLM refuses an over-long prompt with a 400 that names the context length; a max_tokens above
@@ -248,30 +213,6 @@ def _response_metrics(response: dict[str, Any]) -> dict[str, int | float]:
         and math.isfinite(value)
         and value >= 0
     }
-
-
-def _ollama_metrics(response: dict[str, Any]) -> dict[str, int | float]:
-    result: dict[str, int | float] = {}
-    for key in (
-        "load_duration",
-        "prompt_eval_duration",
-        "eval_duration",
-        "total_duration",
-        "prompt_eval_count",
-        "prompt_eval_cached_count",
-        "eval_count",
-    ):
-        value = response.get(key)
-        if (
-            isinstance(value, (int, float))
-            and not isinstance(value, bool)
-            and math.isfinite(value)
-            and value >= 0
-        ):
-            result[f"{key}_ms" if key.endswith("duration") else key] = (
-                value / 1_000_000 if key.endswith("duration") else value
-            )
-    return result
 
 
 # A blocked socket read cannot be interrupted, and a model can stay silent for minutes (prompt
@@ -473,7 +414,7 @@ class ResponsesClient:
     # the system prompt and are checked afterwards.
     @property
     def _sends_schema(self) -> bool:
-        return self.provider.name in ("ollama", "vllm", "llamacpp")
+        return self.provider.name in ("vllm", "llamacpp")
 
     # Whether the active provider can be called (its key is present when one is required).
     def is_configured(self) -> bool:
@@ -563,15 +504,7 @@ class ResponsesClient:
             )
             body = "<redacted>"
             reason = "http_error"
-            if self.provider.name == "ollama":
-                try:
-                    error = response.json()
-                except ValueError:
-                    error = None
-                reason = _ollama_error_reason(
-                    error.get("error") if isinstance(error, dict) else None
-                )
-            elif (
+            if (
                 self.provider.name in ("vllm", "colibri", "llamacpp")
                 and response.status_code == 400
             ):
@@ -1397,171 +1330,6 @@ class ResponsesClient:
             raise
 
 
-class OllamaReportClient(ResponsesClient):
-    """Native report transport: preserve the entire input and disable context shifting.
-
-    Ollama 0.40.4 does not forward Responses.truncation to its native chat request.
-    Keep the common report validation and use native controls for this transport.
-    """
-
-    @staticmethod
-    def _check_native_error(event: dict[str, Any]) -> None:
-        error = event.get("error")
-        if not error:
-            return
-        reason = _ollama_error_reason(error)
-        if reason == "model_not_found":
-            logger.warning("ai_model_not_found provider=ollama")
-            raise AIUnavailable(
-                "Modelul Ollama selectat nu este instalat sau nu este disponibil.",
-                reason="model_not_found",
-            )
-        if reason == "context_limit":
-            logger.warning("ai_context_limit_exceeded provider=ollama truncation=disabled")
-            raise AIUnavailable(
-                tr("errors.ai_context_limit"),
-                reason="context_limit",
-            )
-        if reason == "repetition_limit":
-            logger.warning("ai_repetition_limit_exceeded provider=ollama")
-            raise AIUnavailable(tr("errors.ai_repetition_limit"), reason="repetition_limit")
-        raise _AIResponseError(reason)
-
-    def _send(self, headers: dict[str, str], payload: dict[str, Any]) -> Any:
-        native: dict[str, Any] = {
-            "model": payload["model"],
-            "messages": payload["input"],
-            "stream": bool(payload.get("stream")),
-            "format": payload.get("text", {}).get("format", {}).get("schema")
-            or self.provider.response_schema
-            or "json",
-            "truncate": False,
-            "shift": False,
-            "options": {"num_predict": payload["max_output_tokens"]},
-        }
-        if self.provider.context_tokens is not None:
-            native["options"]["num_ctx"] = self.provider.context_tokens
-        if self.provider.num_gpu is not None:
-            native["options"]["num_gpu"] = self.provider.num_gpu
-        effort = current_report_effort()
-        if self.provider.effort_control == "ollama_think" and effort is not None:
-            native["think"] = ollama_think(effort)
-        elif self.provider.thinking is not None:
-            native["think"] = self.provider.thinking
-        keep_alive = self.provider.keep_alive_policy() if self.provider.keep_alive_policy else None
-        if keep_alive is None:
-            keep_alive = self.provider.keep_alive_seconds
-        if keep_alive is not None:
-            native["keep_alive"] = keep_alive
-        if "temperature" in payload:
-            native["options"]["temperature"] = payload["temperature"]
-        if self.provider.repeat_penalty is not None:
-            native["options"]["repeat_penalty"] = self.provider.repeat_penalty
-        if self.provider.repeat_last_n is not None:
-            native["options"]["repeat_last_n"] = self.provider.repeat_last_n
-        # A model Ollama does not hold is loaded by the host agent first, so Colibri's model leaves.
-        ensure_loaded(
-            self.provider.base_url,
-            native["model"],
-            api="generate",
-            keep_alive=native.get("keep_alive"),
-            options={
-                key: native["options"][key]
-                for key in ("num_ctx", "num_gpu")
-                if key in native["options"]
-            },
-        )
-        url = f"{self.provider.base_url.removesuffix('/v1')}/api/chat"
-        timeout = httpx.Timeout(
-            remaining_timeout(float(self.provider.read_timeout_seconds)),
-            connect=remaining_timeout(10.0),
-        )
-        parts: list[str] = []
-        thinking_bytes = 0
-        raw_bytes = 0
-        final = None
-        emit_report_activity(ReportActivity("request_started"))
-        with _open_stream(
-            self.http, "POST", url, headers=headers, json=native, timeout=timeout
-        ) as response:
-            if response.status_code >= 400:
-                response.read()
-                try:
-                    error = response.json()
-                except ValueError:
-                    error = {}
-                if isinstance(error, dict):
-                    # Inspect only known context errors; keep normal HTTP error handling otherwise.
-                    try:
-                        self._check_native_error(error)
-                    except ValueError:
-                        pass
-                response.raise_for_status()
-            for line in _cancellable_lines(response):
-                checkpoint()
-                raw_bytes += len(line.encode("utf-8")) + 1
-                if not line:
-                    continue
-                event = json.loads(line)
-                if not isinstance(event, dict):
-                    raise _AIResponseError("invalid_event")
-                self._check_native_error(event)
-                if "done" in event and type(event["done"]) is not bool:
-                    raise _AIResponseError("invalid_done_flag")
-                if "message" not in event and not event.get("done"):
-                    raise _AIResponseError("missing_message")
-                message = event.get("message", {})
-                if not isinstance(message, dict):
-                    raise _AIResponseError("invalid_message")
-                emit_report_activity(ReportActivity("provider_activity"))
-                thinking = message.get("thinking")
-                if thinking is not None and not isinstance(thinking, str):
-                    raise _AIResponseError("invalid_thinking")
-                if isinstance(thinking, str):
-                    thinking_bytes += len(thinking.encode("utf-8"))
-                    emit_report_thinking(thinking)
-                content = message.get("content")
-                if content is not None and not isinstance(content, str):
-                    raise _AIResponseError("invalid_content")
-                if isinstance(content, str):
-                    parts.append(content)
-                    emit_report_output(content)
-                if event.get("done"):
-                    final = event
-                    emit_report_activity(
-                        ReportActivity("response_finished", _ollama_metrics(event))
-                    )
-                    break
-            if final is None:
-                raise _AIResponseError("missing_completion")
-            if (
-                final.get("done_reason") == "length"
-                and final.get("eval_count", 0) < payload["max_output_tokens"]
-            ):
-                self._check_native_error({"error": "context window is full"})
-            result = {
-                "status": "incomplete" if final.get("done_reason") == "length" else "completed",
-                "output": [
-                    {
-                        "type": "message",
-                        "content": [{"type": "output_text", "text": "".join(parts)}],
-                    }
-                ],
-                "usage": {
-                    "input_tokens": final.get("prompt_eval_count"),
-                    "output_tokens": final.get("eval_count"),
-                    # Ollama counts no thinking tokens; estimate them from the thinking text.
-                    "output_tokens_details": {
-                        "reasoning_tokens": estimate_tokens(thinking_bytes)
-                        if thinking_bytes
-                        else None
-                    },
-                },
-                "incomplete_details": {"reason": "max_output_tokens"},
-            }
-            return _StreamedResponse(result, response.status_code, response.headers, raw_bytes)
-
-
 class VllmReportClient(ResponsesClient):
     """Native vLLM transport: Chat Completions, the only vLLM API that caps the thinking.
 
@@ -1730,6 +1498,16 @@ class LlamaCppReportClient(VllmReportClient):
             native["thinking_budget_tokens"] = budget
 
 
+class LocalServerClient(LlamaCppReportClient):
+    """The llama-server of one of the app's own local text models (classification, condition
+    identification, rankings): in the web app the LLM host agent starts it first when it does not
+    run (backend.ai.server_loading)."""
+
+    def _send(self, headers: dict[str, str], payload: dict[str, Any]) -> Any:
+        ensure_loaded(self.provider.base_url, payload["model"])
+        return super()._send(headers, payload)
+
+
 class XAIClient(ResponsesClient):
     # Explicit xAI constructor, independent of the selected default report model.
     def __init__(self, settings: Settings) -> None:
@@ -1740,8 +1518,6 @@ class XAIClient(ResponsesClient):
 def create_ai_client(settings: Settings) -> ResponsesClient:
     if settings.ai_provider == "xai":
         return XAIClient(settings)
-    if settings.ai_provider == "ollama":
-        return OllamaReportClient(provider_config(settings), settings)
     if settings.ai_provider == "vllm":
         return VllmReportClient(provider_config(settings), settings)
     if settings.ai_provider == "colibri":
@@ -1761,7 +1537,6 @@ def create_report_clients(settings: Settings) -> dict[ReportModel, AIProtocol]:
                 settings,
                 report_generation_models=(choice,),
                 ai_provider=spec.provider,
-                ollama_model=spec.model if spec.provider == "ollama" else settings.ollama_model,
                 deepseek_model=spec.model
                 if spec.provider == "deepseek"
                 else settings.deepseek_model,
@@ -1773,11 +1548,7 @@ def create_report_clients(settings: Settings) -> dict[ReportModel, AIProtocol]:
                 if spec.provider == "llamacpp"
                 else settings.llamacpp_model,
             )
-            clients[choice] = (
-                OllamaReportClient(provider_config(selected), selected)
-                if spec.provider == "ollama"
-                else create_ai_client(selected)
-            )
+            clients[choice] = create_ai_client(selected)
         return clients
     except Exception:
         for client in clients.values():

@@ -47,7 +47,7 @@ LOW_ROW_SCORE = 0.90
 MAX_LOW_SHARE = 0.02
 GPU_FULL = (
     "GPU-ul nu are memorie liberă pentru PaddleOCR (folosește până la 6 GB); oprește modelele "
-    "încărcate în Ollama sau vLLM și pornește din nou extragerea."
+    "încărcate în llama.cpp sau vLLM și pornește din nou extragerea."
 )
 
 

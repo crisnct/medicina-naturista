@@ -473,8 +473,8 @@ class PreparationState(TypedDict):
     total: int | None
 
 
-# A links run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
-# free VRAM is still short): the card asks the admin to free it and retry, or to give up.
+# A links run waiting for GPU memory before its KGE training (the host agent stopped the GPU's
+# llama-server and the free VRAM is still short): the card asks the admin to free it and retry, or to give up.
 class PairEvidenceState(TypedDict):
     checked: int
     withArticles: int

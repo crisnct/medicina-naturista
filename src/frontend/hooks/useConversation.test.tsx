@@ -21,9 +21,9 @@ function mount() {
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
   vi.spyOn(api, "getReportModels").mockResolvedValue({
-    models: ["ollama-gemma4:12b"],
-    defaultModel: "ollama-gemma4:12b",
-    allowedModels: ["ollama-gemma4:12b"],
+    models: ["vllm-qwen3.5:4b"],
+    defaultModel: "vllm-qwen3.5:4b",
+    allowedModels: ["vllm-qwen3.5:4b"],
   });
   vi.spyOn(api, "getEmbeddingModel").mockResolvedValue({ loaded: true });
 });

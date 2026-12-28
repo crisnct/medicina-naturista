@@ -748,8 +748,8 @@ class SessionStore:
             job = operation.session.generations.get(operation.operation_id)
             if not job or job.state != "running":
                 return
-            # An Ollama report model the agent loads inside the first request: the job shows the
-            # model warm-up meanwhile, then generates again.
+            # A model server the agent starts inside the report: the job shows the model warm-up
+            # meanwhile, then generates again.
             if event.kind in {"model_loading", "model_loaded"}:
                 stage = "warming_model" if event.kind == "model_loading" else "generating"
                 if job.stage in {"generating", "warming_model"} and job.stage != stage:

@@ -8,13 +8,11 @@ import time
 from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextvars import copy_context
-from dataclasses import replace
 from itertools import islice
 from pathlib import Path
 from typing import Any, cast
 from uuid import uuid4
 
-from backend.ai.client import AIUnavailable
 from backend.ai.herb_association_rules import content_hash
 from backend.ai.herb_product_safety import (
     BILINGUAL_VERSION,
@@ -47,8 +45,6 @@ from backend.config import (
 )
 from backend.core.language import LANGUAGES, language_scope
 from backend.core.operation_context import OperationBudget, checkpoint, operation_budget
-from backend.core.report_models import ReportModel
-from scripts.herb_index_requests import index_batch, make_client, model_digest
 from scripts.herb_safety_index import batch_progress
 
 FILTER_REPORT = Path(__file__).resolve().parents[2] / "aiWork" / "herb_safety_filtered.json"
@@ -58,14 +54,6 @@ INPUT_RESERVE_TOKENS = 512
 PRIORITY: tuple[Stage, ...] = ("ministral",)
 # Products written to one language's run in one transaction.
 WRITE_PRODUCTS = 100
-# A request that fails transiently is repeated; the other failures (an invalid answer at
-# temperature 0, the output or context limit) would repeat too.
-REQUEST_ATTEMPTS = 3
-LOCAL_RETRY_SECONDS = 5
-# A local request normally lasts seconds, so a stalled server is detected long before the
-# global cap: one product still fits at the slowest measured rate.
-LOCAL_TIMEOUT_SECONDS = 360
-RETRYABLE_REASONS = frozenset({"timeout", "unavailable", "rate_limited", "provider_failed"})
 # An answer that breaks the envelope leaves only its own product unanswered.
 INVALID_ANSWER_CODES = frozenset(
     {"HERB_PRODUCT_SAFETY_INVALID_RESPONSE", "HERB_PRODUCT_SAFETY_INVALID_MESSAGE"}
@@ -140,12 +128,11 @@ class ExtensionCoordinator:
         self.targets = resolve_scope(self.herbs, self.scope)
         target_ids = {herb.id for herb in self.targets}
         self.outside = [herb for herb in self.herbs if herb.id not in target_ids]
-        if not settings.herb_safety_generation_model:
+        choice = safety_vllm_choice(settings)
+        if choice is None:
             raise ValueError("HERB_PRODUCT_SAFETY_GENERATION_MODEL_MISSING")
+        self.choice = choice
         self.stages: tuple[Stage, ...] = ("ministral",)
-        self.generation_settings = replace(
-            settings, herb_association_ai_model=settings.herb_safety_generation_model
-        )
         self.semantics = {stage: stage_semantic(settings, stage) for stage in self.stages}
         self.started: float | None = None
         self.finished: float | None = None
@@ -237,19 +224,8 @@ class ExtensionCoordinator:
         )
         return self.counters
 
-    def prepare(
-        self,
-        *,
-        client_factory: Callable[[Settings], Any] = make_client,
-        digest_verifier: Callable[[Settings], str] = model_digest,
-    ) -> dict[str, Any]:
+    def prepare(self) -> dict[str, Any]:
         parent = copy_context()
-        choice = safety_vllm_choice(self.settings)
-        if choice is not None:
-
-            def digest_verifier(_: Settings) -> str:
-                return vllm_digest(choice)
-
         with operation_budget(
             OperationBudget(
                 self.clock() + self.settings.herb_safety_build_timeout_seconds,
@@ -257,16 +233,12 @@ class ExtensionCoordinator:
                 lambda: parent.run(checkpoint),
             )
         ):
-            return self._prepare(client_factory, digest_verifier)
+            return self._prepare()
 
     # One pass per stage over every product that still needs it, then one merge, filter and
     # write. Each answer is cached as soon as it is valid, so a stop or a failure keeps every
     # answered product and the next run continues from there.
-    def _prepare(
-        self,
-        client_factory: Callable[[Settings], Any],
-        digest_verifier: Callable[[Settings], str],
-    ) -> dict[str, Any]:
+    def _prepare(self) -> dict[str, Any]:
         settings = self.settings
         if not self.repository.extension_schema_available():
             raise ValueError("HERB_PRODUCT_SAFETY_EXTENSION_SCHEMA_MISSING")
@@ -276,7 +248,7 @@ class ExtensionCoordinator:
                     if not self.repository.has_active():
                         raise ValueError("HERB_PRODUCT_SAFETY_NO_ACTIVE_RUN")
         self.counters["progress_stage"] = "product_safety_cache"
-        digest = digest_verifier(self.generation_settings)
+        digest = vllm_digest(self.choice)
         digests: dict[Stage, str | None] = {"ministral": digest}
         prompt = bilingual_prompt()
         answers: dict[Stage, dict[int, BilingualResult]] = {}
@@ -322,26 +294,9 @@ class ExtensionCoordinator:
             )
         self.started = self.clock()
         self.counters["progress_stage"] = "product_safety"
-        session = str(uuid4())
-        choice = safety_vllm_choice(settings)
         for stage in self.stages:
-            if not plan[stage]:
-                continue
-            if choice is not None:
-                self._run_stage_vllm(
-                    stage, plan[stage], answers[stage], digests[stage], prompt, choice
-                )
-            else:
-                self._run_stage(
-                    stage,
-                    plan[stage],
-                    answers[stage],
-                    digests[stage],
-                    prompt,
-                    session,
-                    client_factory,
-                    digest_verifier,
-                )
+            if plan[stage]:
+                self._run_stage(stage, plan[stage], answers[stage], digests[stage], prompt)
         self.finished = self.clock()
         if self.limit is not None:
             self.counters.update(status="warmed", progress_stage="ready")
@@ -355,8 +310,6 @@ class ExtensionCoordinator:
             self.counters["safety_missing_products"] = len(missing)
             self.counters["safety_missing_names"] = names
             raise ValueError(f"HERB_PRODUCT_SAFETY_PRODUCTS_MISSING:{','.join(names[:20])}")
-        if total and digest_verifier(self.generation_settings) != digest:
-            raise ValueError("HERB_PRODUCT_SAFETY_MODEL_CHANGED")
         for stage in self.stages:
             if stage_semantic(settings, stage) != self.semantics[stage]:
                 raise ValueError("HERB_PRODUCT_SAFETY_CONFIGURATION_CHANGED")
@@ -382,21 +335,12 @@ class ExtensionCoordinator:
         )
         return self.counters
 
-    # Run one request again after a transient failure; the pause grows with each attempt.
-    def _attempts(self, request: Callable[[], int], wait_seconds: int) -> int:
-        for attempt in range(1, REQUEST_ATTEMPTS + 1):
-            try:
-                return request()
-            except AIUnavailable as exc:
-                if attempt == REQUEST_ATTEMPTS or exc.reason not in RETRYABLE_REASONS:
-                    raise
-                self.counters["ai_request_retries"] = self.counters.get("ai_request_retries", 0) + 1
-                time.sleep(wait_seconds * attempt)
-                checkpoint()
-        raise AssertionError("unreachable")
-
-    # One product per request (D7). An invalid answer leaves its product uncached and is counted;
-    # the run then fails at the end without publishing, and the next run asks only those again.
+    # One product per request (D7); the vLLM model answers `model.parallel` products at a time
+    # (plan 2026-12-11, P6). The worker threads only ask and validate; this thread caches every
+    # answer as it arrives, so a stop or a failure loses only the requests in flight. An invalid
+    # answer leaves its product uncached and is counted; the run then fails at the end without
+    # publishing, and the next run asks only those again. A transport failure is retried by the
+    # client.
     def _run_stage(
         self,
         stage: Stage,
@@ -404,87 +348,11 @@ class ExtensionCoordinator:
         answers: dict[int, BilingualResult],
         digest: str | None,
         prompt: str,
-        session: str,
-        client_factory: Callable[[Settings], Any],
-        digest_verifier: Callable[[Settings], str],
-    ) -> None:
-        settings = self.settings
-        request_settings = replace(
-            self.generation_settings,
-            herb_association_ai_context_tokens=settings.herb_safety_ai_context_tokens,
-            herb_association_ai_timeout_seconds=min(
-                LOCAL_TIMEOUT_SECONDS, self.generation_settings.herb_association_ai_timeout_seconds
-            ),
-        )
-        output = settings.herb_safety_ai_max_output_tokens
-        client = client_factory(request_settings)
-        try:
-            for number, herb in enumerate(herbs, 1):
-                checkpoint()
-                self.counters["product_safety_ai_requests"] += 1
-                self.counters[f"{stage}_requests"] = self.counters.get(f"{stage}_requests", 0) + 1
-                user = serialize_batch([herb])
-
-                def request() -> int:
-                    with index_batch(
-                        request_settings,
-                        run_id=session,
-                        kind="product_safety",
-                        batch=number,
-                        batches=len(herbs),
-                        system=prompt,
-                        user=user,
-                        max_tokens=output,
-                        clock=self.clock,
-                    ):
-                        raw = client.complete_json(prompt, user, output)
-                        checkpoint()
-                        valid, invalid = validate_batch_response(raw, [herb.id])
-                        # Do not cache a response under weights replaced during its request.
-                        if digest_verifier(self.generation_settings) != digest:
-                            raise ValueError("HERB_PRODUCT_SAFETY_MODEL_CHANGED")
-                        saved = self.repository.save_stage(
-                            stage,
-                            [(herb, valid[herb.id])] if herb.id in valid else [],
-                            self.semantics[stage],
-                            digest,
-                        )
-                        answers.update(saved)
-                    return len(invalid)
-
-                try:
-                    rejected = self._attempts(request, LOCAL_RETRY_SECONDS)
-                except AIUnavailable as exc:
-                    if exc.reason != "invalid_response":
-                        raise
-                    rejected = 1
-                except ValueError as exc:
-                    if str(exc) not in INVALID_ANSWER_CODES:
-                        raise
-                    rejected = 1
-                self.counters["safety_rejected_products"] = (
-                    self.counters.get("safety_rejected_products", 0) + rejected
-                )
-                self.counters["safety_batches_completed"] += 1
-        finally:
-            client.http.close()
-
-    # A vLLM model answers `model.parallel` products at a time (plan 2026-12-11, P6). The worker
-    # threads only ask and validate; this thread caches every answer as it arrives, so a stop or a
-    # failure loses only the requests in flight. A transport failure is retried by the client.
-    def _run_stage_vllm(
-        self,
-        stage: Stage,
-        herbs: list[Herb],
-        answers: dict[int, BilingualResult],
-        digest: str | None,
-        prompt: str,
-        choice: ReportModel,
     ) -> None:
         from scripts.knowledge_model import KnowledgeModel
 
         output = self.settings.herb_safety_ai_max_output_tokens
-        model = KnowledgeModel(self.settings, choice)
+        model = KnowledgeModel(self.settings, self.choice)
 
         def ask(herb: Herb) -> BilingualResult | None:
             answer = model.complete(

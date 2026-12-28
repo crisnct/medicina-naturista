@@ -115,7 +115,7 @@
         <mxCell id="ed2n" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d2" target="p4">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="gpu" value="&lt;b&gt;Ollama on the host&lt;/b&gt;&lt;br&gt;KNOWLEDGE_RANKINGS_MODEL, by default qwen3.5:9b.&lt;br&gt;Started only if there is something to ask,&lt;br&gt;unloaded at the end" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E9E0F7;strokeColor=#7551B0;" vertex="1" parent="1">
+        <mxCell id="gpu" value="&lt;b&gt;llama-server on the host&lt;/b&gt;&lt;br&gt;KNOWLEDGE_RANKINGS_MODEL, llamacpp-qwen3.5:9b.&lt;br&gt;Started only if there is something to ask,&lt;br&gt;stopped at the end" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E9E0F7;strokeColor=#7551B0;" vertex="1" parent="1">
           <mxGeometry x="1120" y="1050" width="360" height="90" as="geometry"/>
         </mxCell>
         <mxCell id="egpu" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;strokeColor=#7551B0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="p4" target="gpu">

@@ -49,8 +49,7 @@ PINNED = dict(
     hf_api_base="https://router.huggingface.co/v1",
     deepseek_model="deepseek-flash",
     deepseek_api_base="https://api.deepseek.com",
-    ollama_model="deepseek-v4.1-flash:cloud",
-    ollama_api_base="http://localhost:11434/v1",
+    llamacpp_model="qwen4-35b-a3b",
     ai_stream=False,
     ai_read_timeout_seconds=720,
 )
@@ -67,27 +66,7 @@ def capture_post(client: ResponsesClient, response: FakeResponse) -> list[dict]:
         calls.append({"url": url, "headers": kwargs["headers"], "json": kwargs["json"]})
         return response
 
-    if client.provider.name == "ollama":
-
-        def native(request):
-            calls.append(
-                {
-                    "url": str(request.url),
-                    "headers": dict(request.headers),
-                    "json": json.loads(request.content),
-                }
-            )
-            content = response.json()["output"][-1]["content"][0]["text"]
-            return httpx.Response(
-                200,
-                json={"done": True, "done_reason": "stop", "message": {"content": content}},
-                request=request,
-            )
-
-        client.http.close()
-        client.http = httpx.Client(transport=httpx.MockTransport(native))
-    else:
-        client.http.post = post
+    client.http.post = post
     return calls
 
 
@@ -104,7 +83,7 @@ class ProviderSelectionTest(unittest.TestCase):
     def test_create_ai_client_per_provider(self):
         xai = create_ai_client(settings_for("xai"))
         hf = create_ai_client(settings_for("huggingface"))
-        ollama = create_ai_client(settings_for("ollama"))
+        llamacpp = create_ai_client(settings_for("llamacpp"))
         try:
             self.assertIsInstance(xai, XAIClient)
             self.assertEqual(xai.provider.base_url, "https://api.x.ai/v1")
@@ -112,10 +91,10 @@ class ProviderSelectionTest(unittest.TestCase):
             self.assertNotIsInstance(hf, XAIClient)
             self.assertEqual(hf.provider.model, "deepseek-ai/DeepSeek-V4-Flash:deepinfra")
             self.assertEqual(hf.provider.base_url, "https://router.huggingface.co/v1")
-            self.assertEqual(ollama.provider.name, "ollama")
-            self.assertEqual(ollama.provider.model, "deepseek-v4.1-flash:cloud")
+            self.assertEqual(llamacpp.provider.name, "llamacpp")
+            self.assertEqual(llamacpp.provider.model, "qwen4-35b-a3b")
         finally:
-            for client in (xai, hf, ollama):
+            for client in (xai, hf, llamacpp):
                 client.close()
 
     def test_xai_client_ignores_ai_provider_setting(self):
@@ -123,18 +102,9 @@ class ProviderSelectionTest(unittest.TestCase):
         client.close()
         self.assertEqual(client.provider.name, "xai")
 
-    def test_ollama_needs_a_key_only_for_remote_bases(self):
-        self.assertFalse(provider_config(settings_for("ollama")).api_key_required)
-        self.assertFalse(
-            provider_config(
-                settings_for("ollama", ollama_api_base="http://host.docker.internal:11434/v1")
-            ).api_key_required
-        )
-        self.assertTrue(
-            provider_config(
-                settings_for("ollama", ollama_api_base="https://ollama.com/v1")
-            ).api_key_required
-        )
+    def test_local_servers_need_no_key(self):
+        for provider in ("vllm", "colibri", "llamacpp"):
+            self.assertFalse(provider_config(settings_for(provider)).api_key_required)
 
 
 class PayloadTest(unittest.TestCase):
@@ -187,21 +157,6 @@ class PayloadTest(unittest.TestCase):
             client.close()
         # Low switches reasoning off.
         self.assertEqual(calls[0]["json"]["reasoning"], {"effort": "none"})
-
-    def test_local_ollama_sends_no_authorization_and_no_store(self):
-        with patch.dict(os.environ, {"OLLAMA_API_KEY": ""}):
-            client = create_ai_client(settings_for("ollama", ollama_model="gemma3:1b"))
-            calls = capture_post(client, completed('{"ok": true}'))
-            client.complete_json("s", "u", 10)
-            client.close()
-        self.assertEqual(calls[0]["url"], "http://localhost:11434/api/chat")
-        self.assertNotIn("Authorization", calls[0]["headers"])
-        self.assertNotIn("store", calls[0]["json"])
-        self.assertEqual(calls[0]["json"]["options"]["temperature"], 0.0)
-        self.assertEqual(calls[0]["json"]["options"]["repeat_penalty"], 1.1)
-        self.assertEqual(calls[0]["json"]["options"]["repeat_last_n"], 256)
-        self.assertEqual(calls[0]["json"]["options"]["num_predict"], 10)
-        self.assertNotIn("think", calls[0]["json"])
 
 
 class DeepSeekDirectTest(unittest.TestCase):
@@ -258,12 +213,9 @@ class MissingKeyTest(unittest.TestCase):
     def test_deepseek(self):
         self.assert_missing("deepseek", "DEEPSEEK_API_KEY")
 
-    def test_remote_ollama(self):
-        self.assert_missing("ollama", "OLLAMA_API_KEY", ollama_api_base="https://ollama.com/v1")
-
-    def test_local_ollama_without_key_is_configured(self):
-        with patch.dict(os.environ, {"OLLAMA_API_KEY": ""}):
-            client = create_ai_client(settings_for("ollama"))
+    def test_local_llamacpp_without_key_is_configured(self):
+        with patch.dict(os.environ, {"LLAMACPP_API_KEY": ""}):
+            client = create_ai_client(settings_for("llamacpp"))
             client.close()
         self.assertTrue(client.is_configured())
 

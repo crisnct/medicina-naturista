@@ -7,31 +7,19 @@ from types import MappingProxyType
 from typing import Final, Literal, Mapping, cast
 
 ReportModel = Literal[
-    "ollama-gemma4:12b",
-    "ollama-gemma3:1b",
-    "ollama-qwen3.5:9b",
-    "ollama-qwen3.5:4b",
-    "ollama-ministral-3:8b",
-    "ollama-deepseek-r1:8b",
     "vllm-qwen3.5:4b",
     "vllm-qwen3.5:9b",
     "vllm-gemma4:e2b",
     "colibri-qwen3.8-flash-next:125b",
-    "llamacpp-qwen3.6:35b-a3b",
+    "llamacpp-qwen4:35b-a3b",
     "deepseek-flash",
     "huggingface-deepseek-v4-flash",
     "grok-4.3",
 ]
-# The default list stays Ollama and cloud only; the local vLLM, Colibri and llama.cpp models are
-# opted into through REPORT_GENERATION_MODELS, because each needs its own GPU server (see
-# docker-compose.yaml and src/scripts/llm_host_agent.py).
+# The default list is the smallest vLLM model and the cloud ones; the other local models are opted
+# into through REPORT_GENERATION_MODELS (see docker-compose.yaml and src/scripts/llm_host_agent.py).
 DEFAULT_REPORT_MODELS: tuple[ReportModel, ...] = (
-    "ollama-gemma3:1b",
-    "ollama-gemma4:12b",
-    "ollama-ministral-3:8b",
-    "ollama-qwen3.5:9b",
-    "ollama-qwen3.5:4b",
-    "ollama-deepseek-r1:8b",
+    "vllm-qwen3.5:4b",
     "deepseek-flash",
     "huggingface-deepseek-v4-flash",
     "grok-4.3",
@@ -75,9 +63,8 @@ ReportEffort = Literal["low", "medium", "high"]
 REPORT_EFFORTS: Final[tuple[ReportEffort, ...]] = ("low", "medium", "high")
 DEFAULT_REPORT_EFFORT: Final[ReportEffort] = "low"
 
-# How a model accepts the effort: not at all, as Ollama's boolean `think`, or as the
-# Responses API `reasoning.effort` string.
-EffortControl = Literal["none", "ollama_think", "responses_effort"]
+# How a model accepts the effort: not at all, or as the Responses API `reasoning.effort` string.
+EffortControl = Literal["none", "responses_effort"]
 
 
 @dataclass(frozen=True)
@@ -86,8 +73,6 @@ class ReportModelSpec:
     model: str
     owner_only: bool = True
     batch_max_chars: int = DEFAULT_REPORT_BATCH_MAX_CHARS
-    # Fixed by the request itself (Ollama num_ctx) and therefore enforced against the output.
-    context_tokens: int | None = None
     # The model's own context window, shown to the user; the default of the env setting.
     context_window: int = 32_768
     # The limit of each batch request, not of the whole report.
@@ -100,8 +85,6 @@ class ReportModelSpec:
     parallel_context_divisor: int = 1
     effort_control: EffortControl = "none"
     temperature: float | None = None
-    repeat_penalty: float | None = None
-    repeat_last_n: int | None = None
     # The Compose service that serves a vLLM model; started and stopped on demand.
     vllm_service: str | None = None
     # Parallel batches when the admin sets none; None keeps REPORT_BATCH_WORKERS (or the vLLM one).
@@ -112,42 +95,6 @@ class ReportModelSpec:
 
 REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
     {
-        "ollama-gemma4:12b": ReportModelSpec(
-            "ollama", "gemma4:12b", context_window=262_144, effort_control="ollama_think"
-        ),
-        # The 1B model needs constrained sampling to reduce repeated-token loops in JSON.
-        "ollama-gemma3:1b": ReportModelSpec(
-            "ollama",
-            "gemma3:1b",
-            context_window=32_768,
-            temperature=0.0,
-            repeat_penalty=1.1,
-            repeat_last_n=256,
-        ),
-        # At the server's 262,144 tokens 56% of the model ran on the CPU (9.4 tok/s); at 65,536 it
-        # fits the 11.5 GiB GPU whole (~34 tok/s), measured 2026-12-13.
-        "ollama-qwen3.5:9b": ReportModelSpec(
-            "ollama",
-            "qwen3.5:9b",
-            context_tokens=65_536,
-            context_window=65_536,
-            effort_control="ollama_think",
-        ),
-        "ollama-qwen3.5:4b": ReportModelSpec(
-            "ollama", "qwen3.5:4b", context_window=262_144, effort_control="ollama_think"
-        ),
-        "ollama-ministral-3:8b": ReportModelSpec(
-            "ollama", "ministral-3:8b", context_window=262_144
-        ),
-        "ollama-deepseek-r1:8b": ReportModelSpec(
-            "ollama",
-            "deepseek-r1:8b",
-            batch_max_chars=52_500,
-            context_tokens=32_768,
-            context_window=32_768,
-            max_output_tokens=8_192,
-            effort_control="ollama_think",
-        ),
         # Served by the `vllm-qwen35` Compose service under this name. vLLM maps the Responses
         # `reasoning.effort` ("none" switches Qwen's thinking off) to the chat template itself.
         "vllm-qwen3.5:4b": ReportModelSpec(
@@ -195,18 +142,20 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             read_timeout_seconds=3_600,
         ),
         # Served by llama-server on the Windows host, started and stopped through the host agent
-        # (plan 2026-12-22): two slots of 32,768 tokens, so two batches run at once. The agent's
-        # LLAMACPP_* numbers are the same: change both together. With the experts in RAM it wrote
-        # ~55 tok/s for one request and ~35 for each of two (measured 2026-12-22).
-        "llamacpp-qwen3.6:35b-a3b": ReportModelSpec(
+        # (plan 2026-12-28): two slots of 32,768 tokens, so two batches run at once. The agent's
+        # numbers for it are the same: change both together. With the experts in RAM and two
+        # requests it reads ~90 tok/s and writes ~10 (measured 2026-12-28), hence the hour-long
+        # read timeout.
+        "llamacpp-qwen4:35b-a3b": ReportModelSpec(
             "llamacpp",
-            "qwen3.6-35b-a3b",
+            "qwen4-35b-a3b",
             batch_max_chars=33_000,
             context_window=32_768,
             max_output_tokens=10_000,
             thinking_tokens=3_000,
             effort_control="responses_effort",
             batch_workers=2,
+            read_timeout_seconds=3_600,
         ),
         "deepseek-flash": ReportModelSpec(
             "deepseek",

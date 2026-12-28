@@ -843,17 +843,11 @@ export const TEXT_PARAMETERS = {
   "interface.activity_age": [
     "duration"
   ],
-  "interface.model_gemma4": [],
-  "interface.model_gemma3": [],
-  "interface.model_qwen35_9b": [],
-  "interface.model_qwen35_4b": [],
-  "interface.model_ministral3": [],
-  "interface.model_deepseek_r1": [],
   "interface.model_vllm_qwen35_4b": [],
   "interface.model_vllm_qwen35_9b": [],
   "interface.model_vllm_gemma4_e2b": [],
   "interface.model_colibri_qwen38_flash_next": [],
-  "interface.model_llamacpp_qwen36_35b_a3b": [],
+  "interface.model_llamacpp_qwen4_35b_a3b": [],
   "interface.model_deepseek_flash": [],
   "interface.model_huggingface_deepseek_flash": [],
   "interface.model_grok43": [],
@@ -882,7 +876,6 @@ export const TEXT_PARAMETERS = {
     "ram",
     "vram"
   ],
-  "interface.local_models_runtime_ollama": [],
   "interface.local_models_runtime_vllm": [],
   "interface.local_models_runtime_colibri": [],
   "interface.local_models_runtime_llamacpp": [],
@@ -891,6 +884,7 @@ export const TEXT_PARAMETERS = {
   "interface.local_models_role_report": [],
   "interface.local_models_role_index_embedding": [],
   "interface.local_models_role_translation": [],
+  "interface.local_models_role_rankings": [],
   "interface.local_models_role_unknown": [],
   "interface.local_models_unload": [
     "name"

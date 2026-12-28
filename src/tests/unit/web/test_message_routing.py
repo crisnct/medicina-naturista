@@ -693,7 +693,7 @@ def test_duplicate_message_id_cannot_resend_email_even_after_other_messages(web)
 
 def test_local_classifier_failure_is_explained_in_the_fallback(web):
     test, _, _ = web
-    test.deps.classify = Mock(side_effect=AIUnavailable("Ollama unavailable"))
+    test.deps.classify = Mock(side_effect=AIUnavailable("Classifier unavailable"))
     first = accept(web, "Gripă")
     result = classify(web, first["contextRevision"]).json()
     assert result["startSearch"] and "Clasificarea AI nu este disponibilă" in str(result)

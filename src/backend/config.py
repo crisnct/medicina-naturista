@@ -14,9 +14,9 @@ from urllib.parse import urlsplit
 from dotenv import load_dotenv
 
 from backend.core.language import LANGUAGES, Language
+from backend.core.llama_servers import CLASSIFIER_TAG, RANKINGS_TAG
 from backend.core.report_models import (
     DEFAULT_REPORT_EFFORT,
-    DEFAULT_REPORT_MODEL,
     DEFAULT_REPORT_MODELS,
     MIN_REPORT_INPUT_TOKENS,
     REPORT_EFFORTS,
@@ -137,49 +137,6 @@ def _model_limits(
     )
 
 
-# Freeze validated Ollama output limits before any clients are constructed.
-def _freeze_ollama_output_limits(limits: Mapping[ReportModel, int]) -> Mapping[ReportModel, int]:
-    if not isinstance(limits, Mapping) or any(
-        model not in REPORT_MODELS
-        or REPORT_MODELS[model].provider != "ollama"
-        or type(limit) is not int
-        or limit <= 0
-        for model, limit in limits.items()
-    ):
-        raise ValueError(
-            "OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL must map supported Ollama models to positive integers"
-        )
-    return MappingProxyType(dict(limits))
-
-
-# Missing keys inherit catalog defaults; duplicate JSON keys never silently win.
-def _ollama_output_limits(value: str | None) -> Mapping[ReportModel, int]:
-    name = "OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL"
-    defaults = {
-        model: spec.max_output_tokens
-        for model, spec in REPORT_MODELS.items()
-        if spec.provider == "ollama"
-    }
-    if not value or not value.strip():
-        return _freeze_ollama_output_limits(defaults)
-
-    def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
-        result: dict[str, object] = {}
-        for key, item in pairs:
-            if key in result:
-                raise ValueError(f"{name} contains duplicate keys")
-            result[key] = item
-        return result
-
-    try:
-        parsed = json.loads(value, object_pairs_hook=unique_pairs)
-    except (ValueError, TypeError):
-        raise ValueError(f"{name} must be a JSON object with unique model keys") from None
-    if not isinstance(parsed, dict):
-        raise ValueError(f"{name} must be a JSON object")
-    return _freeze_ollama_output_limits(defaults | parsed)
-
-
 # Read an integer setting and reject values outside its safety bounds.
 def _int(
     name: str,
@@ -223,12 +180,12 @@ def _bool(name: str, default: bool, env: Mapping[str, str] | None = None) -> boo
 
 
 # The model of each level built from the corpus, by the level's name (KNOWLEDGE_<NAME>_MODEL, the
-# setting knowledge_<name>_model): a catalog name of a local Ollama or vLLM model, never an
-# external provider, because the corpus does not leave the machine. vLLM Qwen3.5-4B won the facts'
+# setting knowledge_<name>_model): a catalog name of a local vLLM model, never an external
+# provider, because the corpus does not leave the machine. vLLM Qwen3.5-4B won the facts'
 # pilot; the other levels start with it too.
 DEFAULT_KNOWLEDGE_MODEL: ReportModel = "vllm-qwen3.5:4b"
 LOCAL_KNOWLEDGE_LEVELS = ("facts", "dossiers", "themes", "links", "dreams")
-KNOWLEDGE_PROVIDERS = frozenset({"ollama", "vllm"})
+KNOWLEDGE_PROVIDERS = frozenset({"vllm"})
 
 
 # An empty or missing variable keeps the default; any other value must be a catalog name.
@@ -240,22 +197,14 @@ def _knowledge_model(level: str, env: Mapping[str, str]) -> ReportModel:
         raise ValueError(f"{name}: {exc}") from None
 
 
-# The Ollama model of the rankings (KNOWLEDGE_RANKINGS_MODEL): a name of the report
-# model catalog with the `ollama-` prefix, like the other levels', resolved to the tag Ollama
-# knows (`ollama-qwen3.5:9b` -> `qwen3.5:9b`). Empty keeps the default tag; an unknown name or a
-# model of another provider stops the start, never a request.
-def _rankings_model(env: Mapping[str, str], default: str) -> str:
-    name = "KNOWLEDGE_RANKINGS_MODEL"
-    value = env.get(name, "").strip()
-    if not value:
-        return default
-    try:
-        spec = REPORT_MODELS[parse_report_model(value)]
-    except ValueError as exc:
-        raise ValueError(f"{name}: {exc}") from None
-    if spec.provider != "ollama":
-        raise ValueError(f"{name}: the rankings run on the local Ollama; use an `ollama-` model")
-    return spec.model
+# The classifier's and the rankings' models (MEDICAL_CONDITION_AI_LOCAL_MODEL,
+# KNOWLEDGE_RANKINGS_MODEL): each has its own llama-server, so only its model may be named, as
+# `llamacpp-<tag>`. Empty keeps the tag; any other value stops the start, never a request.
+def _llama_model(name: str, env: Mapping[str, str], tag: str) -> str:
+    value = env.get(name, "").strip().casefold()
+    if value not in {"", f"llamacpp-{tag}"}:
+        raise ValueError(f"{name}: the model served is `llamacpp-{tag}`")
+    return tag
 
 
 # The models of the substances and of their microorganisms (KNOWLEDGE_SUBSTANCES_MODEL, plan
@@ -277,9 +226,8 @@ def _substances_model(level: str, env: Mapping[str, str]) -> ReportModel:
 DEFAULT_SAFETY_MODEL: ReportModel = "vllm-qwen3.5:4b"
 
 
-# The safety lists' model (KNOWLEDGE_SAFETY_MODEL): a local model of the report catalog. An Ollama
-# one is resolved to its tag, like the rankings'; a vLLM one keeps its catalog name, which is also
-# its identity in the cache (plan 2026-12-11, P6). A tag never collides with a catalog name.
+# The safety lists' model (KNOWLEDGE_SAFETY_MODEL): a vLLM model of the report catalog. Its
+# catalog name is also its identity in the cache (plan 2026-12-11, P6).
 def _safety_level_model(env: Mapping[str, str]) -> str:
     value = env.get("KNOWLEDGE_SAFETY_MODEL", "").strip()
     if not value:
@@ -288,17 +236,14 @@ def _safety_level_model(env: Mapping[str, str]) -> str:
         choice = parse_report_model(value)
     except ValueError as exc:
         raise ValueError(f"KNOWLEDGE_SAFETY_MODEL: {exc}") from None
-    spec = REPORT_MODELS[choice]
-    if spec.provider == "vllm":
-        return choice
-    if spec.provider != "ollama":
+    if REPORT_MODELS[choice].provider != "vllm":
         raise ValueError(
-            "KNOWLEDGE_SAFETY_MODEL: the safety lists run locally; use an `ollama-` or `vllm-` model"
+            "KNOWLEDGE_SAFETY_MODEL: the safety lists run locally; use a `vllm-` model"
         )
-    return spec.model
+    return choice
 
 
-# The catalog name of the safety lists' model when vLLM serves it, None for an Ollama tag.
+# The catalog name of the safety lists' model; None when the setting names no vLLM model.
 def safety_vllm_choice(settings: Settings) -> ReportModel | None:
     name = settings.herb_safety_generation_model
     spec = REPORT_MODELS.get(cast(ReportModel, name))
@@ -335,7 +280,7 @@ def parse_safety_scope(raw: str) -> SafetyScope:
     return SafetyScope("latin", latins=tuple(dict.fromkeys(names)))
 
 
-AI_PROVIDERS = ("xai", "huggingface", "ollama", "deepseek", "vllm", "colibri", "llamacpp")
+AI_PROVIDERS = ("xai", "huggingface", "deepseek", "vllm", "colibri", "llamacpp")
 
 
 # Validate the provider used by generic Python client constructors, not an env selector.
@@ -386,21 +331,15 @@ class Settings:
     )
     xai_model: str = REPORT_MODELS["grok-4.3"].model
     xai_api_base: str = "https://api.x.ai/v1"
-    ai_provider: str = "ollama"
+    ai_provider: str = "vllm"
     hf_model: str = REPORT_MODELS["huggingface-deepseek-v4-flash"].model
     hf_api_base: str = "https://router.huggingface.co/v1"
-    ollama_model: str = REPORT_MODELS[DEFAULT_REPORT_MODEL].model
-    ollama_api_base: str = "http://localhost:11434/v1"
-    ollama_keep_alive_seconds: int = -1
-    ollama_max_output_tokens_by_model: Mapping[ReportModel, int] = field(
-        default_factory=lambda: _ollama_output_limits(None)
-    )
     deepseek_model: str = REPORT_MODELS["deepseek-flash"].model
     deepseek_api_base: str = "https://api.deepseek.com"
     vllm_model: str = REPORT_MODELS["vllm-qwen3.5:4b"].model
     vllm_api_base: str = "http://localhost:8001/v1"
     # The llm-orchestrator, which starts and stops the vLLM servers and relays the app's calls to the
-    # LLM host agent (Colibri, llama.cpp and the host Ollama, src/scripts/llm_host_agent.py); empty
+    # LLM host agent (Colibri and llama.cpp, src/scripts/llm_host_agent.py); empty
     # means the operator starts the vLLM servers by hand and no Colibri or llama.cpp report can run.
     llm_orchestrator_url: str = ""
     # A first start also downloads the weights, so this is well above the usual warm-up.
@@ -408,20 +347,23 @@ class Settings:
     colibri_model: str = REPORT_MODELS["colibri-qwen3.8-flash-next:125b"].model
     # The Colibri server on the Windows host; the app only reads its model list and sends requests.
     colibri_api_base: str = "http://localhost:8010/v1"
-    llamacpp_model: str = REPORT_MODELS["llamacpp-qwen3.6:35b-a3b"].model
+    llamacpp_model: str = REPORT_MODELS["llamacpp-qwen4:35b-a3b"].model
     # llama-server on the Windows host, started and stopped like Colibri.
     llamacpp_api_base: str = "http://localhost:8012/v1"
     # Identification of a condition the dictionary does not know (ai/condition_ai.py):
-    # Identification uses only the host Ollama model, with no provider fallback.
-    medical_condition_ai_local_model: str = "gemma3:1b"
-    condition_ai_local_base: str = "http://localhost:11434/v1"
+    # Identification uses only the local classifier model, with no provider fallback. It is the
+    # message classification's too, on a llama-server on the host's CPU.
+    medical_condition_ai_local_model: str = CLASSIFIER_TAG
+    condition_ai_local_base: str = "http://localhost:8013/v1"
+    # The llama-server that embeds the questions (ai/embedding_model.py).
+    query_embedding_api_base: str = "http://localhost:8014/v1"
     condition_ai_timeout_seconds: int = 10
     condition_ai_max_output_tokens: int = 300
-    # The local Ollama model of the rankings and its limits. The names keep the old herb
-    # association wording because they are environment variables; the safety lists and the index
-    # model use them too.
-    herb_association_ai_base: str = "http://localhost:11434/v1"
-    herb_association_ai_model: str = "qwen3.5:9b"
+    # The local model of the rankings, on a llama-server on the host's GPU, and its limits. The
+    # names keep the old herb association wording because they are environment variables; the
+    # safety lists and the index model use them too.
+    herb_association_ai_base: str = "http://localhost:8012/v1"
+    herb_association_ai_model: str = RANKINGS_TAG
     herb_association_ai_max_units: int = 6
     herb_association_ai_max_pairs: int = 20
     herb_association_ai_max_input_chars: int = 100000
@@ -429,7 +371,6 @@ class Settings:
     herb_association_ai_context_tokens: int = 32768
     herb_association_ai_max_output_tokens: int = 2048
     herb_association_ai_timeout_seconds: int = 900
-    herb_association_ai_keep_alive_seconds: int = -1
     # The rankings send the model the sections around the mentions instead of a long fragment (plan
     # 2026-12-11, P3).
     herb_association_sections: bool = False
@@ -526,7 +467,6 @@ class Settings:
     xai_key: str | None = field(default=None, repr=False)
     hf_api_token: str | None = field(default=None, repr=False)
     deepseek_key: str | None = field(default=None, repr=False)
-    ollama_key: str | None = field(default=None, repr=False)
 
     @property
     def report_generation_model(self) -> ReportModel:
@@ -590,14 +530,6 @@ class Settings:
             xai_api_base=env.get("XAI_API_BASE", "https://api.x.ai/v1").rstrip("/"),
             ai_provider=report_spec.provider,
             hf_api_base=env.get("HF_API_BASE", "https://router.huggingface.co/v1").rstrip("/"),
-            ollama_model=report_spec.model
-            if report_spec.provider == "ollama"
-            else REPORT_MODELS[DEFAULT_REPORT_MODEL].model,
-            ollama_api_base=env.get("OLLAMA_API_BASE", "http://localhost:11434/v1").rstrip("/"),
-            ollama_keep_alive_seconds=_int("OLLAMA_KEEP_ALIVE_SECONDS", -1, minimum=-1, env=env),
-            ollama_max_output_tokens_by_model=_ollama_output_limits(
-                env.get("OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL")
-            ),
             deepseek_api_base=env.get("DEEPSEEK_API_BASE", "https://api.deepseek.com").rstrip("/"),
             vllm_model=report_spec.model
             if report_spec.provider == "vllm"
@@ -609,21 +541,23 @@ class Settings:
             ),
             colibri_api_base=env.get("COLIBRI_API_BASE", "http://localhost:8010/v1").rstrip("/"),
             llamacpp_api_base=env.get("LLAMACPP_API_BASE", "http://localhost:8012/v1").rstrip("/"),
-            medical_condition_ai_local_model=env.get(
-                "MEDICAL_CONDITION_AI_LOCAL_MODEL", "gemma3:1b"
+            medical_condition_ai_local_model=_llama_model(
+                "MEDICAL_CONDITION_AI_LOCAL_MODEL", env, CLASSIFIER_TAG
             ),
             condition_ai_local_base=env.get(
-                "CONDITION_AI_LOCAL_BASE", "http://localhost:11434/v1"
+                "CONDITION_AI_LOCAL_BASE", "http://localhost:8013/v1"
+            ).rstrip("/"),
+            query_embedding_api_base=env.get(
+                "QUERY_EMBEDDING_API_BASE", "http://localhost:8014/v1"
             ).rstrip("/"),
             condition_ai_timeout_seconds=_int("CONDITION_AI_TIMEOUT_SECONDS", 10, env=env),
             condition_ai_max_output_tokens=_int("CONDITION_AI_MAX_OUTPUT_TOKENS", 300, env=env),
             herb_association_ai_base=env.get(
-                "HERB_ASSOCIATION_AI_BASE",
-                env.get("CONDITION_AI_LOCAL_BASE", "http://localhost:11434/v1"),
+                "HERB_ASSOCIATION_AI_BASE", "http://localhost:8012/v1"
             ).rstrip("/"),
             # The rankings' model (KNOWLEDGE_RANKINGS_MODEL), which also answers the rules' ambiguous
             # pairs.
-            herb_association_ai_model=_rankings_model(env, "qwen3.5:9b"),
+            herb_association_ai_model=_llama_model("KNOWLEDGE_RANKINGS_MODEL", env, RANKINGS_TAG),
             herb_association_ai_max_units=_int("HERB_ASSOCIATION_AI_MAX_UNITS", 6, env=env),
             herb_association_ai_max_pairs=_int("HERB_ASSOCIATION_AI_MAX_PAIRS", 20, env=env),
             herb_association_ai_max_input_chars=_int(
@@ -640,9 +574,6 @@ class Settings:
             ),
             herb_association_ai_timeout_seconds=_int(
                 "HERB_ASSOCIATION_AI_TIMEOUT_SECONDS", 900, env=env
-            ),
-            herb_association_ai_keep_alive_seconds=_int(
-                "HERB_ASSOCIATION_AI_KEEP_ALIVE_SECONDS", -1, minimum=-1, env=env
             ),
             herb_association_sections=_bool("HERB_ASSOCIATION_SECTIONS", False, env=env),
             herb_association_build_timeout_seconds=_int(
@@ -754,7 +685,6 @@ class Settings:
             xai_key=env.get("X_API_KEY", "").strip(),
             hf_api_token=env.get("HF_TOKEN", "").strip(),
             deepseek_key=env.get("DEEPSEEK_API_KEY", "").strip(),
-            ollama_key=env.get("OLLAMA_API_KEY", "").strip(),
         )
 
     # The study check's own limits. Europe PMC asks clients to stay at 10 requests per second, and
@@ -823,9 +753,6 @@ class Settings:
             or any(value not in REPORT_EFFORTS for value in efforts.values())
         ):
             raise ValueError("Report model efforts must map every supported model to an effort")
-        for model, spec in REPORT_MODELS.items():
-            if spec.context_tokens is not None and contexts[model] != spec.context_tokens:
-                raise ValueError(f"The context of {model} is fixed at {spec.context_tokens} tokens")
         object.__setattr__(
             self, "report_generation_context_tokens", MappingProxyType(dict(contexts))
         )
@@ -845,18 +772,9 @@ class Settings:
             self, "report_generation_thinking_tokens", MappingProxyType(dict(thinking))
         )
         _ai_provider(self.ai_provider)
-        outputs = _freeze_ollama_output_limits(self.ollama_max_output_tokens_by_model)
-        for model, spec in REPORT_MODELS.items():
-            if (
-                spec.provider == "ollama"
-                and spec.context_tokens is not None
-                and outputs.get(model, spec.max_output_tokens) >= spec.context_tokens
-            ):
-                raise ValueError("Ollama output token limit must be smaller than its context")
-        object.__setattr__(self, "ollama_max_output_tokens_by_model", outputs)
         # Every active model must keep room for its input after the default output.
         for model in self.report_generation_models:
-            output = outputs.get(model, catalog_output_tokens(model))
+            output = catalog_output_tokens(model)
             # The configured default may run batches in parallel, which use only part of it.
             context = request_context_tokens(
                 model, contexts[model], default_batch_workers(model, self.report_batch_workers)
@@ -879,7 +797,7 @@ class Settings:
         for name in (
             "xai_api_base",
             "hf_api_base",
-            "ollama_api_base",
+            "query_embedding_api_base",
             "deepseek_api_base",
             "vllm_api_base",
             "colibri_api_base",
@@ -914,7 +832,7 @@ class Settings:
             "::1",
             "host.docker.internal",
         } or association_base.path not in {"", "/v1"}:
-            raise ValueError("herb_association_ai_base must point to local Ollama")
+            raise ValueError("herb_association_ai_base must point to a local llama-server")
         if not self.herb_association_ai_model.strip() or any(
             c.isspace() for c in self.herb_association_ai_model
         ):
@@ -945,7 +863,7 @@ class Settings:
                 or REPORT_MODELS[model].provider not in KNOWLEDGE_PROVIDERS
             ):
                 raise ValueError(
-                    f"knowledge_{level}_model must be a local Ollama or vLLM model of the catalog"
+                    f"knowledge_{level}_model must be a local vLLM model of the catalog"
                 )
         for level in CLOUD_KNOWLEDGE_LEVELS:
             model = getattr(self, f"knowledge_{level}_model")
@@ -958,11 +876,6 @@ class Settings:
         parse_safety_scope(self.herb_safety_extension_products)
         if self.herb_association_ai_max_units > 6:
             raise ValueError("herb_association_ai_max_units must not exceed 6 source passages")
-        if (
-            type(self.herb_association_ai_keep_alive_seconds) is not int
-            or self.herb_association_ai_keep_alive_seconds < -1
-        ):
-            raise ValueError("herb_association_ai_keep_alive_seconds must be -1 or non-negative")
         if self.herb_association_ai_max_passage_chars > 1000:
             raise ValueError("herb_association_ai_max_passage_chars must not exceed 1000")
         if (
@@ -1021,8 +934,6 @@ class Settings:
                 raise ValueError(
                     "public_origin must be an HTTP(S) origin without a path or credentials"
                 )
-        if type(self.ollama_keep_alive_seconds) is not int or self.ollama_keep_alive_seconds < -1:
-            raise ValueError("ollama_keep_alive_seconds must be -1 or non-negative")
         if type(self.report_batch_workers) is not int or self.report_batch_workers <= 0:
             raise ValueError("report_batch_workers must be a positive integer")
         for name in (
@@ -1099,12 +1010,6 @@ class Settings:
     def deepseek_api_key(self) -> str:
         return (
             os.getenv("DEEPSEEK_API_KEY", "") if self.deepseek_key is None else self.deepseek_key
-        ).strip()
-
-    # Return the Ollama Cloud API key without surrounding whitespace.
-    def ollama_api_key(self) -> str:
-        return (
-            os.getenv("OLLAMA_API_KEY", "") if self.ollama_key is None else self.ollama_key
         ).strip()
 
 

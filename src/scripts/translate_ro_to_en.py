@@ -6,7 +6,7 @@ unchanged, so the output keeps the layout of the source. Nothing leaves the mach
 
 The model is Hy-MT3-7B-FP8 served locally by vLLM, an OpenAI-compatible server that batches many
 requests on the GPU: docker compose --profile vllm-translate up -d vllm-translate (it takes 10.7 of the 11.2 GiB
-of the GPU: stop Ollama's GPU models and the other vLLM containers first). The script owns the prompt: the
+of the GPU: stop the GPU's llama-server and the other vLLM containers first). The script owns the prompt: the
 model card's own, sent as the user message (plain, or the delimiters prompt for a text with [[n]]
 placeholders), and the server's context size is set by --max-model-len. The same model translates the
 English paragraphs of the Romanian corpus into Romanian (scripts/translate_en_to_ro.py).

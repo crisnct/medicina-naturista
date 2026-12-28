@@ -31,10 +31,10 @@ def database():
 
 def test_migrations_seed_exact_measurements_once(database):
     expected = [
-        ("ollama-gemma4:12b", "medium", 300000),
-        ("ollama-qwen3.5:4b", "medium", 300000),
-        ("ollama-qwen3.5:9b", "medium", 600000),
-        ("ollama-ministral-3:8b", "medium", 1020000),
+        ("vllm-gemma4:e2b", "medium", 300000),
+        ("vllm-qwen3.5:4b", "medium", 300000),
+        ("vllm-qwen3.5:9b", "medium", 600000),
+        ("llamacpp-qwen4:35b-a3b", "medium", 1020000),
         ("deepseek-flash", "low", 180000),
         ("grok-4.3", "medium", 40000),
     ]
@@ -74,7 +74,7 @@ def test_migrations_seed_exact_measurements_once(database):
 
 def test_repository_preserves_unicode_allows_repeated_generations_and_restores_timeout(database):
     repository = PostgresReportMetricsRepository(db.get_pool)
-    metrics = ReportMetrics("Gripă, răceală", 50, 53924, "ollama-gemma4:12b", None, 40000)
+    metrics = ReportMetrics("Gripă, răceală", 50, 53924, "vllm-gemma4:e2b", None, 40000)
     with db.get_pool().connection() as conn:
         previous_timeout = conn.execute("SHOW statement_timeout").fetchone()[0]
     first, second = repository(metrics), repository(metrics)
@@ -85,7 +85,7 @@ def test_repository_preserves_unicode_allows_repeated_generations_and_restores_t
             "FROM report_generation_metrics WHERE id IN (%s, %s) ORDER BY id",
             (first, second),
         ).fetchall()
-        assert rows == [("Gripă, răceală", 50, 53924, "ollama-gemma4:12b", None, 40000)] * 2
+        assert rows == [("Gripă, răceală", 50, 53924, "vllm-gemma4:e2b", None, 40000)] * 2
         assert conn.execute("SHOW statement_timeout").fetchone()[0] == previous_timeout
 
 
@@ -124,7 +124,7 @@ def test_background_publication_inserts_real_measurement_once(database):
                 0
             ]
         options = {
-            "model": "ollama-gemma4:12b",
+            "model": "vllm-gemma4:e2b",
             "effort": "medium",
             "minScore": 0,
             "requestId": "real-db-request01",
@@ -145,7 +145,7 @@ def test_background_publication_inserts_real_measurement_once(database):
             len(item["text"])
             for item in test.deps.store.get(sid, tab).searches[search].evidence.values()
         )
-        assert rows[0][:5] == ("Gripa", 0, expected_characters, "ollama-gemma4:12b", "medium")
+        assert rows[0][:5] == ("Gripa", 0, expected_characters, "vllm-gemma4:e2b", "medium")
         assert rows[0][5] >= 0
         download = support._by_kind(first.json()["messages"], "download")
         assert test.client.get(download["url"], headers=headers).status_code == 200

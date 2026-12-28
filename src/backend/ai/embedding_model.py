@@ -4,7 +4,7 @@ query (ai/search.py).
 
 Index builds embed the windows through the local vLLM server (the `vllm-embed` Compose
 service, on the GPU, so neither the web app nor its Docker image needs torch). Questions
-are embedded through the host Ollama on the CPU, so the GPU stays free for reports."""
+are embedded by a llama-server of the host on the CPU, so the GPU stays free for reports."""
 
 from __future__ import annotations
 
@@ -16,13 +16,14 @@ from typing import Iterable, Iterator
 
 import numpy as np
 
-from backend.ai.ollama_loading import load_through_agent
+from backend.ai.server_loading import ensure_loaded, is_loaded, load_through_agent
 from backend.config import settings
 from backend.core.errors import ApplicationError, LocalModelBusy
+from backend.core.llama_servers import EMBEDDER_SERVER
 from backend.core.texts import tr
 
 # Instruction Qwen3-Embedding was trained to expect in front of a query (kept in
-# English on purpose; the question itself stays Romanian). Neither vLLM nor Ollama adds
+# English on purpose; the question itself stays Romanian). Neither vLLM nor llama-server adds
 # it, so the code does. Changing it needs no reindex, but the retrieval evaluation must
 # be rerun.
 QWEN_QUERY_TEMPLATE = (
@@ -37,20 +38,11 @@ VLLM_REQUEST_TIMEOUT_SECONDS = 600
 # RemoteProtocolError, 2026-12-15).
 VLLM_KEEPALIVE_SECONDS = 2.0
 
-# Ollama loads the model on the first question (about 3 s); one question takes under 2 s after.
-OLLAMA_QUERY_TIMEOUT_SECONDS = 60
-# Seconds the list of loaded models may take; it answers at once when Ollama is up.
-OLLAMA_PS_TIMEOUT_SECONDS = 3
-# A negative keep-alive is Ollama's "forever": the model stays in the host's RAM (~4.3 GB; no GPU
-# memory, num_gpu 0) after a question, in the web app as in the scripts (the retrieval evaluation
-# asks 120 in a row). In the web app it leaves only when another model needs the RAM: the host
-# agent's load of that model pushes it out (one model per memory), and a Colibri report stops
-# Ollama.
-OLLAMA_QUERY_KEEP_ALIVE = -1
-# num_gpu 0 keeps the model on the CPU, so it never competes with reports or the index build for the
-# GPU. A question is far shorter than 1024 tokens; the context only sizes the memory it takes
-# (about 4.3 GB, against 8 GB with Ollama's default context).
-OLLAMA_QUERY_OPTIONS = {"num_gpu": 0, "num_ctx": 1024}
+# One question takes under 1 s on the CPU.
+QUERY_TIMEOUT_SECONDS = 60
+# The context and batch of the question embedder's llama-server (scripts.llm_host_agent); a
+# question is far shorter.
+QUERY_MAX_TOKENS = 1024
 
 
 # Address of the vllm-embed server on this machine (Compose publishes it on the loopback only).
@@ -69,7 +61,7 @@ class EmbeddingProfile:
     passage_template: str  # "{text}" is the fragment's context line plus window
     max_chars: int  # a longer fragment is embedded as overlapping windows
     overlap_chars: int
-    # The Ollama tag that answers questions (a Q8_0 build of the same model).
+    # The alias of the llama-server that answers questions (a Q8_0 build of the same model).
     query_model: str = ""
 
     # The text fed to the model for a user question.
@@ -91,7 +83,7 @@ PROFILES: dict[str, EmbeddingProfile] = {
             "{text}",
             1400,
             240,
-            "qwen3-embedding:4b-q8_0",
+            EMBEDDER_SERVER,
         ),
     )
 }
@@ -113,17 +105,6 @@ def get_profile(model_name: str) -> EmbeddingProfile:
         raise ValueError(
             f"Unknown embedding model {model_name!r}; known models: {', '.join(sorted(PROFILES))}"
         ) from None
-
-
-# True for the Ollama tag that answers questions. It lives in the host's RAM (num_gpu 0), so it
-# neither blocks the GPU for the index build nor needs unloading before a local report.
-def is_query_model(ollama_name: str) -> bool:
-    return any(profile.query_model == ollama_name for profile in PROFILES.values())
-
-
-# The Ollama server of this machine (the one that serves reports, never a cloud address).
-def ollama_base_url() -> str:
-    return settings.ollama_api_base.removesuffix("/v1")
 
 
 class VllmEmbedding:
@@ -192,10 +173,10 @@ class VllmEmbedding:
         yield from pending.popleft().result()
 
 
-class OllamaQueryEmbedding:
-    """Client of the host Ollama that embeds questions on the CPU. Its Q8_0 vectors agree with
-    the vLLM fp8 ones of the index to a cosine above 0.96 (mean 0.992) with the same ranking
-    quality. An unreachable Ollama stops the semantic search with SEMANTIC_MODEL_UNAVAILABLE;
+class LlamaServerQueryEmbedding:
+    """Client of the host's llama-server that embeds questions on the CPU. Its Q8_0 vectors agree
+    with the vLLM fp8 ones of the index to a cosine above 0.96 (mean 0.992) with the same ranking
+    quality. An unreachable server stops the semantic search with SEMANTIC_MODEL_UNAVAILABLE;
     it never falls back to another signal quietly."""
 
     def __init__(self, profile: EmbeddingProfile) -> None:
@@ -203,76 +184,57 @@ class OllamaQueryEmbedding:
 
         self._httpx = httpx
         self._profile = profile
-        self._base = ollama_base_url()
-        self._url = f"{self._base}/api/embed"
-        self._client = httpx.Client(timeout=httpx.Timeout(OLLAMA_QUERY_TIMEOUT_SECONDS))
+        self._base = settings.query_embedding_api_base
+        self._client = httpx.Client(timeout=httpx.Timeout(QUERY_TIMEOUT_SECONDS))
 
-    # True when Ollama holds the question model in memory, so a question needs no load first.
+    # True when the question model's server runs, so a question needs no load first.
     def is_loaded(self) -> bool:
-        try:
-            response = self._client.get(f"{self._base}/api/ps", timeout=OLLAMA_PS_TIMEOUT_SECONDS)
-            response.raise_for_status()
-            return any(
-                self._profile.query_model in (item.get("name"), item.get("model"))
-                for item in response.json().get("models") or []
-            )
-        except (self._httpx.HTTPError, ValueError, AttributeError):
-            raise _semantic_model_unavailable() from None
+        return is_loaded(self._base, self._profile.query_model)
 
-    # An embed without input loads the model with the options and keep-alive of query_embed
-    # (measured: about 3.5 s). In the web app the host agent does it (Colibri's model leaves first,
-    # a stopped Ollama is started); otherwise, or when the agent cannot, this request does. A model
-    # that is not pulled gets its own error, because starting Ollama again would not help. While a
-    # running report holds the RAM it needs, LocalModelBusy: the chat waits and asks again.
+    # Has the host agent start the server, which stays. While a running report holds the RAM it
+    # needs, LocalModelBusy: the chat waits and asks again. Without an agent the server is the
+    # operator's.
     def load(self) -> None:
-        result = load_through_agent(
-            self._profile.query_model,
-            "embed",
-            OLLAMA_QUERY_KEEP_ALIVE,
-            OLLAMA_QUERY_OPTIONS,
-            from_chat=True,
-        )
+        result = load_through_agent(self._base, self._profile.query_model, from_chat=True)
         if result == "busy":
             raise LocalModelBusy("query_embedding")
-        if result == "loaded":
+        if result == "loaded" or self.is_loaded():
             return
-        try:
-            response = self._client.post(
-                self._url,
-                json={
-                    "model": self._profile.query_model,
-                    "input": [],
-                    "keep_alive": OLLAMA_QUERY_KEEP_ALIVE,
-                    "options": OLLAMA_QUERY_OPTIONS,
-                },
-            )
-            if response.status_code == 404:
-                raise ApplicationError(
-                    "SEMANTIC_MODEL_NOT_PULLED", tr("errors.semantic_model_not_pulled"), 503
-                )
-            response.raise_for_status()
-        except self._httpx.HTTPError:
-            raise _semantic_model_unavailable() from None
+        raise _semantic_model_unavailable()
+
+    # The text as it is sent: the server refuses one above its context instead of cutting it, so a
+    # longer one is sent as its first tokens, closed by the model's last (end of text) token. A
+    # token holds at least one byte, so a short text needs no count.
+    def _input(self, text: str) -> str | list[int]:
+        if len(text.encode("utf-8")) < QUERY_MAX_TOKENS:
+            return text
+        response = self._client.post(
+            f"{self._base.removesuffix('/v1')}/tokenize",
+            json={"content": text, "add_special": True},
+        )
+        response.raise_for_status()
+        tokens = response.json()["tokens"]
+        if len(tokens) <= QUERY_MAX_TOKENS:
+            return text
+        return [*tokens[: QUERY_MAX_TOKENS - 1], tokens[-1]]
 
     # The vectors of `texts`, in order (not normalized: the caller does that).
     def query_embed(self, texts: list[str]) -> Iterator[np.ndarray]:
+        ensure_loaded(self._base, self._profile.query_model)
+        vectors: list[np.ndarray] = []
         try:
-            response = self._client.post(
-                self._url,
-                json={
-                    "model": self._profile.query_model,
-                    "input": texts,
-                    "keep_alive": OLLAMA_QUERY_KEEP_ALIVE,
-                    "options": OLLAMA_QUERY_OPTIONS,
-                },
-            )
-            response.raise_for_status()
-            vectors = [np.asarray(row, dtype=np.float32) for row in response.json()["embeddings"]]
-        except (self._httpx.HTTPError, ValueError, KeyError, TypeError):
+            # One text per request: the server's batch holds one full context.
+            for text in texts:
+                response = self._client.post(
+                    f"{self._base}/embeddings",
+                    json={"model": self._profile.query_model, "input": self._input(text)},
+                )
+                response.raise_for_status()
+                row = response.json()["data"][0]["embedding"]
+                vectors.append(np.asarray(row, dtype=np.float32))
+        except (self._httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
             raise _semantic_model_unavailable() from None
-        if len(vectors) != len(texts) or any(
-            v.shape != (self._profile.dimension,) for v in vectors
-        ):
+        if any(vector.shape != (self._profile.dimension,) for vector in vectors):
             raise _semantic_model_unavailable()
         yield from vectors
 
@@ -291,6 +253,6 @@ def create_embedding_model(model_name: str) -> VllmEmbedding:
 
 @lru_cache(maxsize=4)
 # The question embedder of the model the index was built with, memoized per process (it only
-# holds an HTTP client; the model itself is loaded and kept by Ollama).
-def cached_query_model(model_name: str) -> OllamaQueryEmbedding:
-    return OllamaQueryEmbedding(get_profile(model_name))
+# holds an HTTP client; the model itself stays in its server).
+def cached_query_model(model_name: str) -> LlamaServerQueryEmbedding:
+    return LlamaServerQueryEmbedding(get_profile(model_name))

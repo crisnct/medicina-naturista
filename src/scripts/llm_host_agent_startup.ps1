@@ -1,7 +1,7 @@
 # Registers (or with -Remove deletes) the logon task that runs the LLM host agent.
 #
 # The agent (llm_host_agent.py) measures RAM/VRAM, runs `coli plan` and starts or stops the
-# Colibri server, stops, starts or unloads the host Ollama, and starts, pauses or stops the
+# Colibri server, starts or stops the llama.cpp servers, and starts, pauses or stops the
 # knowledge build (scripts.build_knowledge) and the source ingestion (scripts.ingest_sources), both
 # in the repository's .venv, when the app or the
 # orchestrator asks; it loads no model itself. The task runs it with the system

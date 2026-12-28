@@ -11,8 +11,8 @@ pairs, and 19 of the 30 best discoveries were useful against 12 (B.22).
 This module builds the triples, runs the worker, reads its scores (cached by the hash of the
 triples and the method, so a run on the same facts does not train again) and explains a pair by
 its neighbours: the products closest to it in the KGE space that the sources say help with the
-condition. The GPU memory is the caller's (knowledge_links_build): the host agent stops Ollama, and
-when that is not enough the admin is asked. There is no CPU variant and no fallback to
+condition. The GPU memory is the caller's (knowledge_links_build): the host agent stops the GPU's
+llama-server, and when that is not enough the admin is asked. There is no CPU variant and no fallback to
 Adamic-Adar: without the environment or with a failed worker the run stops with
 KNOWLEDGE_KGE_UNAVAILABLE.
 """

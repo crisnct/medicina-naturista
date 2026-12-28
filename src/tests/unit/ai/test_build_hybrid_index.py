@@ -472,7 +472,7 @@ class ChunkingTests(unittest.TestCase):
         self.assertEqual(
             semantic,
             semantic_config(
-                replace(config, herb_association_ai_base="http://host.docker.internal:11434/v1")
+                replace(config, herb_association_ai_base="http://host.docker.internal:8012/v1")
             ),
         )
         self.assertEqual(
@@ -1143,20 +1143,21 @@ class ChunkingTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     builder.parse_args()
 
-        # The host Ollama is reached through the loopback on Windows (the rankings and the safety lists run there).
+        # The rankings' llama-server is reached through the loopback on Windows (the rankings and the
+        # safety lists run there).
         from scripts.knowledge_rankings_build import host_settings
 
         docker_host = replace(
-            config, herb_association_ai_base="http://host.docker.internal:11434/v1"
+            config, herb_association_ai_base="http://host.docker.internal:8012/v1"
         )
         with patch("sys.platform", "win32"):
             self.assertEqual(
-                host_settings(docker_host).herb_association_ai_base, "http://127.0.0.1:11434/v1"
+                host_settings(docker_host).herb_association_ai_base, "http://127.0.0.1:8012/v1"
             )
         with patch("sys.platform", "linux"):
             self.assertEqual(
                 host_settings(docker_host).herb_association_ai_base,
-                "http://host.docker.internal:11434/v1",
+                "http://host.docker.internal:8012/v1",
             )
 
         from scripts.herb_safety_index import batch_progress, format_duration, workflow_progress

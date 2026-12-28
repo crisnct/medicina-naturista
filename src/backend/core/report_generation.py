@@ -287,8 +287,6 @@ class ReportGenerationService:
                     "invalid_response": "AI_RESPONSE_INVALID",
                     "output_limit": "AI_OUTPUT_LIMIT_EXCEEDED",
                     "context_limit": "AI_CONTEXT_LIMIT_EXCEEDED",
-                    "repetition_limit": "AI_REPETITION_LIMIT_EXCEEDED",
-                    "model_not_found": "AI_MODEL_NOT_FOUND",
                 }.get(exc.reason, "AI_PROVIDER_UNAVAILABLE")
             elif isinstance(exc, httpx.TimeoutException):
                 code = "AI_READ_TIMEOUT"
@@ -313,9 +311,7 @@ class ReportGenerationService:
                     "AI_RATE_LIMITED": tr("errors.ai_rate_limited"),
                     "AI_RESPONSE_INVALID": tr("errors.ai_response_invalid_retry"),
                     "AI_OUTPUT_LIMIT_EXCEEDED": (tr("errors.ai_output_limit_guidance")),
-                    "AI_MODEL_NOT_FOUND": (tr("errors.ollama_model_unavailable")),
                     "AI_CONTEXT_LIMIT_EXCEEDED": (tr("errors.ai_context_limit")),
-                    "AI_REPETITION_LIMIT_EXCEEDED": tr("errors.ai_repetition_limit"),
                     "PDF_GENERATION_FAILED": tr("errors.pdf_failed"),
                     "REPORT_COMMIT_FAILED": tr("errors.report_commit_failed"),
                 }.get(
@@ -355,8 +351,8 @@ class ReportGenerationService:
             lambda check: self._confirm_resources(operation, check),
         )
 
-    # After the job's slot is free, so the user sees the result while, for Colibri, Ollama starts
-    # again. A failure here is the runtime's to log; it must not reach the finished job.
+    # After the job's slot is free, so the user sees the result while a paused knowledge build is
+    # resumed. A failure here is the runtime's to log; it must not reach the finished job.
     def _finish_model(self, job_model: _JobModel) -> None:
         choice = job_model.current or job_model.choice
         if self.model_runtime is None or not choice:

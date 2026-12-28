@@ -75,8 +75,8 @@ def generation(tmp_path, monkeypatch):
         Mock(),
         Mock(),
         Mock(side_effect=render),
-        report_model="gemma4:12b",
-        report_model_choice="ollama-gemma4:12b",
+        report_model="deepseek-flash",
+        report_model_choice="deepseek-flash",
         report_ai_effort="medium",
         record_report_metrics=writer,
     )
@@ -117,7 +117,7 @@ def test_success_counts_sent_unicode_evidence_and_times_through_commit(generatio
             "Gripa",
             50,
             sum(len(item["text"]) for item in sent.values()),
-            "ollama-gemma4:12b",
+            "deepseek-flash",
             "medium",
             3250,
         )
@@ -129,7 +129,7 @@ def test_success_counts_sent_unicode_evidence_and_times_through_commit(generatio
 def test_admitted_queue_time_is_excluded_and_unknown_effort_stays_none(generation):
     h = generation
     _, operation = h.store.admit_generation(
-        h.session, "search", "request", 50, "ollama-gemma4:12b", "ollama", "gemma4:12b"
+        h.session, "search", "request", 50, "deepseek-flash", "deepseek", "deepseek-flash"
     )
     h.now[0] += 120
     h.service.report_ai_effort = None
@@ -214,7 +214,7 @@ def test_invalid_scores_fail_before_ai_or_queue_admission(generation, score):
     queue = ReportGenerationService(h.store)
     try:
         with pytest.raises(ApplicationError, match="Scorul minim"):
-            queue.start(h.service, h.session, "search", score, "request", "ollama-gemma4:12b")
+            queue.start(h.service, h.session, "search", score, "request", "deepseek-flash")
     finally:
         queue.close()
     h.writer.assert_not_called()

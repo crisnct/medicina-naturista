@@ -85,9 +85,10 @@ class ConditionAITestCase(unittest.TestCase):
             )
             if isinstance(response, FakeResponse):
                 content = response.json()["output"][0]["content"][0]["text"]
+                event = {"choices": [{"delta": {"content": content}, "finish_reason": "stop"}]}
                 return httpx.Response(
                     200,
-                    json={"done": True, "done_reason": "stop", "message": {"content": content}},
+                    text=f"data: {json.dumps(event)}\n\ndata: [DONE]\n\n",
                     request=request,
                 )
             return response
@@ -113,7 +114,9 @@ class IdentificationTests(ConditionAITestCase):
 
         self.assertEqual(result.reason, condition_ai.IDENTIFIED)
         self.assertEqual(result.backend, "local")
-        self.assertIs(post.call_args.kwargs["json"]["think"], False)
+        self.assertEqual(
+            post.call_args.kwargs["json"]["chat_template_kwargs"], {"enable_thinking": False}
+        )
         self.assertEqual(
             result.conditions,
             (Condition("Hipertiroidism-ul meu", ("Hipertiroidism-ul meu", "tiroida hiperactiva")),),
@@ -288,7 +291,7 @@ class NoFallbackTests(ConditionAITestCase):
                 post.assert_called_once()
                 self.assertEqual(
                     post.call_args.args[0],
-                    base_settings.condition_ai_local_base.removesuffix("/v1") + "/api/chat",
+                    base_settings.condition_ai_local_base + "/chat/completions",
                 )
                 self.assertNotIn("Authorization", post.call_args.kwargs["headers"])
 

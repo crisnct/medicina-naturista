@@ -1,8 +1,8 @@
 """The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window.
 
-Read through the llm-orchestrator only (Docker's state, and the LLM host agent for Ollama,
-Colibri and llama.cpp), never by changing anything, and cached for a few seconds: any number of visitors cost
-one read per interval.
+Read through the llm-orchestrator only (Docker's state, and the LLM host agent for Colibri and
+the llama.cpp servers), never by changing anything, and cached for a few seconds: any number of
+visitors cost one read per interval.
 """
 
 from __future__ import annotations
@@ -15,9 +15,10 @@ from typing import Any, Literal
 
 import httpx
 
-from backend.ai.embedding_model import DEFAULT_MODEL, is_query_model
+from backend.ai.embedding_model import DEFAULT_MODEL
 from backend.config import Settings
 from backend.core.contracts import LocalModel, LocalModelRole, LocalModelsState
+from backend.core.llama_servers import EMBEDDER_SERVER, server_alias
 from backend.core.report_models import REPORT_MODELS
 
 logger = logging.getLogger("naturist.ai")
@@ -73,11 +74,6 @@ def _memory(agent: dict[str, Any] | None, kind: str) -> tuple[float | None, floa
     return None, None
 
 
-# Ollama names a model without a tag `<name>:latest`.
-def _tagged(name: str) -> str:
-    return name if ":" in name.rsplit("/", 1)[-1] else f"{name}:latest"
-
-
 def _split(ram: float, vram: float) -> tuple[int | None, int | None]:
     total = ram + vram
     if total <= 0:
@@ -95,7 +91,11 @@ class LocalModels:
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._orchestrator = settings.llm_orchestrator_url
-        self._classifier = _tagged(settings.medical_condition_ai_local_model)
+        self._server_roles: dict[str, LocalModelRole] = {
+            server_alias(settings.medical_condition_ai_local_model): "classifier",
+            EMBEDDER_SERVER: "query_embedding",
+            server_alias(settings.herb_association_ai_model): "rankings",
+        }
         self._http = http or httpx.Client()
         self._clock = clock
         # Held for the whole read, so the requests that arrive meanwhile wait and reuse its result.
@@ -126,13 +126,11 @@ class LocalModels:
         if status is None and agent is None:
             return _UNAVAILABLE
         models: list[LocalModel] = []
-        if agent is not None:
-            models.extend(self._ollama(agent.get("ollama")))
         if status is not None:
             models.extend(self._vllm(status))
         if agent is not None:
-            models.extend(self._host_server("colibri", agent.get("colibri")))
-            models.extend(self._host_server("llamacpp", agent.get("llamacpp")))
+            models.extend(self._colibri(agent.get("colibri")))
+            models.extend(self._llamacpp(agent.get("llamacpp")))
         ram, vram = _memory(agent, "ram"), _memory(agent, "vram")
         return {
             "available": True,
@@ -154,46 +152,6 @@ class LocalModels:
             logger.warning("local_models_read_failed path=%s type=%s", path, type(exc).__name__)
             return None
         return body if isinstance(body, dict) else None
-
-    def _ollama_roles(self, name: str) -> list[LocalModelRole]:
-        tagged = _tagged(name)
-        roles: list[LocalModelRole] = []
-        if is_query_model(name) or is_query_model(tagged):
-            roles.append("query_embedding")
-        if tagged == self._classifier:
-            roles.append("classifier")
-        if any(
-            spec.provider == "ollama" and _tagged(spec.model) == tagged
-            for spec in REPORT_MODELS.values()
-        ):
-            roles.append("report")
-        return roles or ["unknown"]
-
-    def _ollama(self, items: Any) -> list[LocalModel]:
-        models: list[LocalModel] = []
-        for item in items if isinstance(items, list) else []:
-            if not isinstance(item, dict) or not isinstance(item.get("name"), str):
-                continue
-            size = item.get("size")
-            vram = item.get("sizeVram")
-            ram_pct, vram_pct = (
-                _split(size - vram, vram)
-                if isinstance(size, int) and isinstance(vram, int) and 0 <= vram <= size
-                else (None, None)
-            )
-            models.append(
-                {
-                    "id": item["name"],
-                    "name": item["name"],
-                    "runtime": "ollama",
-                    "roles": self._ollama_roles(item["name"]),
-                    "ramPct": ram_pct,
-                    "vramPct": vram_pct,
-                    "approximate": False,
-                    "loading": False,
-                }
-            )
-        return sorted(models, key=lambda model: model["name"])
 
     # vLLM keeps everything on the GPU here (no CPU offload in Compose).
     def _vllm(self, status: dict[str, Any]) -> list[LocalModel]:
@@ -243,31 +201,62 @@ class LocalModels:
             return False
         return response.status_code == 200
 
+    def _colibri(self, item: Any) -> list[LocalModel]:
+        name = next(
+            (model for model, spec in REPORT_MODELS.items() if spec.provider == "colibri"), None
+        )
+        if not isinstance(item, dict) or name is None:
+            return []
+        return [self._host_server("colibri", "colibri", name, ["report"], item)]
+
+    # One entry per llama-server the agent runs, named by the report model it serves, else by its
+    # alias.
+    def _llamacpp(self, items: Any) -> list[LocalModel]:
+        reports = {
+            spec.model: model
+            for model, spec in REPORT_MODELS.items()
+            if spec.provider == "llamacpp"
+        }
+        models: list[LocalModel] = []
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict) or not isinstance(item.get("model"), str):
+                continue
+            alias = str(item["model"])
+            roles: list[LocalModelRole] = []
+            if alias in reports:
+                roles.append("report")
+            if alias in self._server_roles:
+                roles.append(self._server_roles[alias])
+            models.append(
+                self._host_server(
+                    "llamacpp", alias, reports.get(alias, alias), roles or ["unknown"], item
+                )
+            )
+        return sorted(models, key=lambda model: model["name"])
+
     # A server of the host that the agent runs. The agent's figures are an estimate: the VRAM it
     # gave the server and the process's working set.
-    def _host_server(self, runtime: Literal["colibri", "llamacpp"], item: Any) -> list[LocalModel]:
-        if not isinstance(item, dict):
-            return []
-        name = next(
-            (model for model, spec in REPORT_MODELS.items() if spec.provider == runtime), None
-        )
-        if name is None:
-            return []
+    def _host_server(
+        self,
+        runtime: Literal["colibri", "llamacpp"],
+        ident: str,
+        name: str,
+        roles: list[LocalModelRole],
+        item: dict[str, Any],
+    ) -> LocalModel:
         ram, vram = item.get("ramGb"), item.get("vramGb")
         ram_pct, vram_pct = (
             _split(float(ram), float(vram))
             if isinstance(ram, (int, float)) and isinstance(vram, (int, float))
             else (None, None)
         )
-        return [
-            {
-                "id": runtime,
-                "name": name,
-                "runtime": runtime,
-                "roles": ["report"],
-                "ramPct": ram_pct,
-                "vramPct": vram_pct,
-                "approximate": True,
-                "loading": bool(item.get("loading")),
-            }
-        ]
+        return {
+            "id": ident,
+            "name": name,
+            "runtime": runtime,
+            "roles": roles,
+            "ramPct": ram_pct,
+            "vramPct": vram_pct,
+            "approximate": True,
+            "loading": bool(item.get("loading")),
+        }

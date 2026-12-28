@@ -3,13 +3,12 @@ r"""Extract PDF text with PyMuPDF to Markdown with adaptive layout and headings.
 A born-digital page keeps its text layer. A scanned page is turned upright (0/90/180/270
 degrees) and straightened, then recognized by PaddleOCR on the GPU (pdf_paddle, run in its own
 `.venv-ocr`); its old embedded OCR layer is never used. A page that PaddleOCR reads with low
-confidence keeps its text and is named in the report as uncertain. With --ocr vision a local
-vision model transcribes every page instead (pdf_vision); there is no fallback engine, so any
-failure stops the run and leaves an earlier output untouched.
+confidence keeps its text and is named in the report as uncertain. There is no fallback engine,
+so any failure stops the run and leaves an earlier output untouched.
 The source PDF is unchanged; corrected pages are prepared individually in memory.
 The source wording is preserved, but the output never contains diacritics. Heading
 reconstruction is heuristic, especially for OCR layers that do not encode bold fonts or
-document semantics, and the vision model chooses its own heading levels.
+document semantics.
 
 Apel pentru un PDF:
     python src/scripts/extract_pdf_markdown.py "C:\GoogleDrive\Medicina\Books\Antivirale din plante.pdf"
@@ -19,10 +18,9 @@ Implicit, pentru carte.pdf creează folderul și salvează fișierul în:
 Calea este independentă de directorul de lansare. Îndreaptă separat fiecare pagină.
 Opțiuni: -o "C:/Documente/carte.md" pentru altă destinație;
          --report "C:/Documente/carte.json" pentru raportul pe pagini;
-         --ocr auto|always|never|vision (implicit auto: textul din PDF la paginile digitale,
+         --ocr auto|always|never (implicit auto: textul din PDF la paginile digitale,
            PaddleOCR la cele scanate; always: PaddleOCR pe toate paginile; never: doar textul
-           din PDF; vision: modelul cu viziune pe toate paginile);
-         --vision-model qwen3.5:9b pentru alt model Ollama cu viziune;
+           din PDF);
          --deskew off pentru dezactivarea îndreptării;
          --debug pentru logarea intrării în funcții și a parametrilor (parole mascate).
 """
@@ -57,31 +55,13 @@ import pymupdf
 if __package__:
     from .pdf_chapters import find_structure
     from .pdf_deskew import deskew_page, estimate_page_skew, estimate_skew
-    from .pdf_headings import (
-        apply_ranks,
-        heading_entries,
-        measure_headings,
-        numbered_book,
-        ranks,
-        section_size,
-    )
     from .pdf_paddle import Confidence, Image, PaddleSession, Row, clean_rows, measure
-    from .pdf_vision import DEFAULT_MODEL, VisionSession
     from .script_files import _commit_outputs, _remove_temp, _temporary_path
     from .script_logging import log_call
 else:
     from pdf_chapters import find_structure
     from pdf_deskew import deskew_page, estimate_page_skew, estimate_skew
-    from pdf_headings import (
-        apply_ranks,
-        heading_entries,
-        measure_headings,
-        numbered_book,
-        ranks,
-        section_size,
-    )
     from pdf_paddle import Confidence, Image, PaddleSession, Row, clean_rows, measure
-    from pdf_vision import DEFAULT_MODEL, VisionSession
     from script_files import _commit_outputs, _remove_temp, _temporary_path
     from script_logging import log_call
 
@@ -103,17 +83,12 @@ BOLD_STROKE = 1.3
 class Options:
     columns: str = "auto"
     ocr: str = "auto"
-    # Only the language named in the vision model's prompt; PaddleOCR reads Latin script.
-    lang: str = "ron+eng"
     # PaddleOCR was measured at 300 DPI.
     dpi: int = 300
     deskew: bool = True
     max_skew: float = 30.0
     start_page: int = 1
     end_page: int | None = None
-    vision_model: str = DEFAULT_MODEL
-    # Pages sent to the vision model at the same time; Ollama must allow as many parallel slots.
-    workers: int = 1
     password: str | None = field(default=None, repr=False)
 
     @log_call
@@ -122,11 +97,8 @@ class Options:
             "auto",
             "always",
             "never",
-            "vision",
         }:
             raise ValueError("Mod invalid pentru coloane sau OCR.")
-        if not isinstance(self.workers, int) or not 1 <= self.workers <= 8:
-            raise ValueError("--workers trebuie să fie un număr întreg între 1 și 8.")
         if not math.isfinite(self.max_skew) or not 0 <= self.max_skew <= 30:
             raise ValueError("--max-skew trebuie să fie un număr finit între 0 și 30.")
         if not isinstance(self.dpi, int) or not 72 <= self.dpi <= 600:
@@ -138,11 +110,6 @@ class Options:
             and (not isinstance(self.end_page, int) or self.end_page < self.start_page)
         ):
             raise ValueError("Intervalul de pagini este invalid.")
-        if not self.lang or any(
-            not re.fullmatch(r"[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)?", language)
-            for language in self.lang.split("+")
-        ):
-            raise ValueError("Limbi OCR invalide; exemplu: ron+eng.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -670,18 +637,9 @@ class PageText:
     glyphs: list[Glyph]
     angle: float
     method: str
-    # A vision transcription has no geometry to rebuild, so it bypasses the layout rendering.
-    markdown: str | None = None
     # Counter-clockwise turn that made an OCR page upright.
     orientation: int = 0
     confidence: Confidence | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class VisionJob:
-    # The rendered page waits for a worker thread; PyMuPDF itself never leaves the main thread.
-    image: bytes
-    angle: float
 
 
 # The page is straightened and turned upright in a private copy, so the source PDF is never
@@ -725,15 +683,9 @@ def _straightened(
 
 
 @log_call
-def _prepare_page(
-    page: pymupdf.Page, options: Options, vision: VisionSession
-) -> PageText | VisionJob | OcrJob:
+def _prepare_page(page: pymupdf.Page, options: Options) -> PageText | OcrJob:
     """Prepare this page independently: its text layer when born digital, a rendered image for
-    PaddleOCR when scanned, or a rendered image for the vision model in vision mode."""
-    if options.ocr == "vision":
-        vision.check()
-        with _straightened(page, options) as (straight, angle):
-            return VisionJob(vision.render(straight), angle)
+    PaddleOCR when scanned."""
     scanned = options.ocr != "never" and _is_scanned_page(page)
     if options.ocr == "never" or options.ocr == "auto" and not scanned:
         with _straightened(page, options) as (straight, angle):
@@ -1001,7 +953,7 @@ def _validate_paths(pdf_path: Path, output_path: Path, report_path: Path | None)
     return paths[0], paths[1], paths[2] if report_path is not None else None
 
 
-# Hours do not wrap at 24, so a multi-hour vision run still reads as a single duration.
+# Hours do not wrap at 24, so a multi-hour run still reads as a single duration.
 def _clock(seconds: float) -> str:
     hours, rest = divmod(round(max(0.0, seconds)), 3600)
     minutes, secs = divmod(rest, 60)
@@ -1044,10 +996,7 @@ def extract_markdown(
     with ExitStack() as resources:
         directory = Path(resources.enter_context(tempfile.TemporaryDirectory(dir=temporary_root)))
         spool = directory / "pages.jsonl"
-        # Both are started lazily, only when a page needs them; closing releases their GPU memory.
-        vision = resources.enter_context(
-            VisionSession(options.vision_model, options.lang.split("+")[0])
-        )
+        # Started lazily, only when a page needs it; closing releases its GPU memory.
         paddle = resources.enter_context(PaddleSession())
         staged = _temporary_path(output_path.parent)
         resources.callback(_remove_temp, staged)
@@ -1084,15 +1033,11 @@ def extract_markdown(
             if progress is not None:
                 progress(0, count)
 
-            def finish(
-                number: int, prepared: PageText | VisionJob | OcrJob, future: Future
-            ) -> None:
+            def finish(number: int, prepared: PageText | OcrJob, future: Future | None) -> None:
                 nonlocal last_log
                 page_text = prepared
                 try:
-                    if isinstance(prepared, VisionJob):
-                        page_text = PageText([], prepared.angle, "vision", future.result())
-                    elif isinstance(prepared, OcrJob):
+                    if isinstance(prepared, OcrJob):
                         job = prepared
                         orientation, rows = future.result()
                         if rows is None:
@@ -1105,32 +1050,15 @@ def extract_markdown(
                                 job = _ocr_job(straight, options, angle, False)
                             rows = paddle.recognize(job.image)
                         glyphs = _row_glyphs(clean_rows(rows), job.scale, job.gray)
-                        page_text = PageText(
-                            glyphs, job.angle, "ocr", None, orientation, measure(rows)
-                        )
+                        page_text = PageText(glyphs, job.angle, "ocr", orientation, measure(rows))
                     lines = _group_glyphs(page_text.glyphs)
                 except Exception as exc:
                     raise RuntimeError(f"Pagina {number}: {exc}") from exc
-                cuts: list[float] = []
-                if page_text.markdown is None:
-                    cuts = _column_cuts(lines, options.columns, page_text.method == "ocr")
-                    lines = _reading_order(lines, cuts)
-                    profile.observe(lines)
-                    record = {"number": number, "lines": list(map(LINE_VALUES, lines))}
-                    found = len(lines)
-                else:
-                    # The printed size of each heading is read now, while the page is open; the
-                    # level it implies depends on every other page, so it is applied at the end.
-                    # A chapter's opening page loses its title lines anyway.
-                    opening = structure is not None and structure.opens(number)
-                    entries = heading_entries(page_text.markdown.splitlines(), 1)
-                    measured = [] if opening else measure_headings(document[number - 1], entries)
-                    record = {
-                        "number": number,
-                        "markdown": page_text.markdown,
-                        "headings": measured,
-                    }
-                    found = len(page_text.markdown.splitlines())
+                cuts = _column_cuts(lines, options.columns, page_text.method == "ocr")
+                lines = _reading_order(lines, cuts)
+                profile.observe(lines)
+                record = {"number": number, "lines": list(map(LINE_VALUES, lines))}
+                found = len(lines)
                 records.write(json.dumps(record, ensure_ascii=False) + "\n")
                 entry = {
                     "page": number,
@@ -1173,39 +1101,26 @@ def extract_markdown(
                     )
                     last_log = now
 
-            # Pages are prepared on this thread, because PyMuPDF is not thread-safe, and read on
-            # background threads: by the vision model, or by PaddleOCR one page at a time. Results
-            # are collected in page order, and one page more than the readers can take is always
-            # ready, so the GPU never waits for the next page to be rendered and straightened.
-            pool = ThreadPoolExecutor(max_workers=options.workers)
-            resources.callback(pool.shutdown, wait=False, cancel_futures=True)
+            # Pages are prepared on this thread, because PyMuPDF is not thread-safe, and read by
+            # PaddleOCR on a background thread, one page at a time. Results are collected in page
+            # order, and one page more than the reader can take is always ready, so the GPU never
+            # waits for the next page to be rendered and straightened.
             reader = ThreadPoolExecutor(max_workers=1)
             resources.callback(reader.shutdown, wait=False, cancel_futures=True)
-            pending: deque[tuple[int, PageText | VisionJob | OcrJob, Future | None]] = deque()
+            pending: deque[tuple[int, PageText | OcrJob, Future | None]] = deque()
             for number in range(options.start_page, end + 1):
                 try:
-                    prepared = _prepare_page(document[number - 1], options, vision)
+                    prepared = _prepare_page(document[number - 1], options)
                 except Exception as exc:
                     raise RuntimeError(f"Pagina {number}: {exc}") from exc
                 future = None
-                if isinstance(prepared, VisionJob):
-                    future = pool.submit(vision.transcribe_image, prepared.image)
-                elif isinstance(prepared, OcrJob):
+                if isinstance(prepared, OcrJob):
                     future = reader.submit(_read_job, prepared, paddle)
                 pending.append((number, prepared, future))
-                while len(pending) > options.workers:
+                while len(pending) > 1:
                     finish(*pending.popleft())
             while pending:
                 finish(*pending.popleft())
-        # What separates a section heading from a smaller one is learned from the whole book, so
-        # a page that holds only small headings cannot promote them to sections.
-        with spool.open(encoding="utf-8") as records:
-            measured_pages = [json.loads(line).get("headings", []) for line in records]
-        threshold = section_size(measured_pages)
-        # A numbered book ("2.", "2.1.", "2.1.1.") gives the level of each heading itself.
-        numbered = numbered_book(measured_pages)
-        report["section_heading_size"] = threshold
-        report["numbered_headings"] = numbered
         with (
             staged.open("w", encoding="utf-8", newline="\n") as output,
             spool.open(encoding="utf-8") as records,
@@ -1217,19 +1132,7 @@ def extract_markdown(
             )
             for record in records:
                 data = json.loads(record)
-                if "markdown" in data:
-                    lines = data["markdown"].splitlines()
-                    entries = heading_entries(lines, 1)
-                    measured = data.get("headings", [])
-                    # A chapter's opening page was not measured; its headings keep the model's.
-                    if entries and len(measured) == len(entries):
-                        # Level 2 is where the model puts sections; `arrange` nests it below
-                        # the chapter.
-                        lines = apply_ranks(lines, entries, ranks(measured, threshold, numbered), 2)
-                    text = "\n".join(lines)
-                    headings = sum(line.startswith("#") for line in text.splitlines())
-                else:
-                    text, headings = _render_page([Line(*line) for line in data["lines"]], profile)
+                text, headings = _render_page([Line(*line) for line in data["lines"]], profile)
                 if structure is not None:
                     text = structure.arrange(data["number"], text)
                     headings = sum(line.startswith("#") for line in text.splitlines())
@@ -1267,23 +1170,10 @@ def main() -> int:
     parser.add_argument("--columns", choices=("auto", "1", "2", "3"), default="auto")
     parser.add_argument(
         "--ocr",
-        choices=("auto", "always", "never", "vision"),
+        choices=("auto", "always", "never"),
         default="auto",
         help="auto: textul din PDF la paginile digitale, PaddleOCR la cele scanate; always: "
-        "PaddleOCR pe toate; never: doar textul din PDF; vision: modelul cu viziune pe toate.",
-    )
-    parser.add_argument(
-        "--vision-model", default=DEFAULT_MODEL, help="Model Ollama cu viziune pentru --ocr vision."
-    )
-    parser.add_argument(
-        "--workers",
-        type=int,
-        default=1,
-        help="Pagini trimise simultan modelului cu viziune. Ollama nu rulează în paralel cereri pentru "
-        "modelele qwen3.5, deci peste 1 nu câștigă timp cu ele.",
-    )
-    parser.add_argument(
-        "--lang", default="ron+eng", help="Limba cerută modelului cu viziune (prima din listă)."
+        "PaddleOCR pe toate; never: doar textul din PDF.",
     )
     parser.add_argument("--dpi", type=int, default=300, help="Rezoluția randării pentru PaddleOCR.")
     parser.add_argument(

@@ -36,7 +36,7 @@ export function useConversation(enabled = true) {
   const [isLoadingClassifierModel, setIsLoadingClassifierModel] = useState(false);
   const [isWaitingForModel, setIsWaitingForModel] = useState(false);
 
-  // Brings a local model into Ollama for the chat. While a model in use (a running report's,
+  // Brings a local model into memory for the chat. While a model in use (a running report's,
   // vllm-embed, vllm-translate) holds the memory it needs, the chat says so and asks again, with
   // the status request, which no rate limit counts, until that memory is free.
   const prepareModel = async (

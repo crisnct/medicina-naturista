@@ -75,7 +75,7 @@ STALL_SECONDS = 600.0
 SOURCE_FAILURES = 3
 SOURCE_PAUSE_SECONDS = 300.0
 # The second check: llama-server's model, its two slots, and a prompt answering on three axes.
-CONFIRM_MODEL: Literal["llamacpp-qwen3.6:35b-a3b"] = "llamacpp-qwen3.6:35b-a3b"
+CONFIRM_MODEL: Literal["llamacpp-qwen4:35b-a3b"] = "llamacpp-qwen4:35b-a3b"
 CONFIRM_SLOTS = 2
 CONFIRM_TIMEOUT_SECONDS = 600.0
 CONFIRM_TOKENS = 400

@@ -17,10 +17,5 @@ RESPONSES_EFFORT: Final[dict[ReportEffort, str]] = {
 }
 
 
-# Ollama's `think` is a boolean for these models, so medium and high are the same request.
-def ollama_think(effort: ReportEffort) -> bool:
-    return effort != "low"
-
-
 def responses_effort(effort: ReportEffort) -> str:
     return RESPONSES_EFFORT[effort]

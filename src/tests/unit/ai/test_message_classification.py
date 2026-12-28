@@ -1,4 +1,4 @@
-"""Strict intent contract and local Ollama wiring; no external traffic."""
+"""Strict intent contract and local llama.cpp wiring; no external traffic."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def test_compound_or_negative_remedy_requests_still_use_model(message):
         ("Care sunt cele mai utile 12 plante?", 12),
     ],
 )
-def test_explicit_top_does_not_require_ollama_or_catalog(message, count):
+def test_explicit_top_does_not_require_the_model_or_catalog(message, count):
     classifier = MessageClassifier(Settings(), herb_catalog=Mock(side_effect=AssertionError()))
     try:
         classifier.client.complete_json = Mock(side_effect=AssertionError())
@@ -361,12 +361,12 @@ def test_invalid_output_is_rejected(payload):
         MessageClassification.model_validate(payload)
 
 
-def test_existing_ollama_configuration_and_bounded_request_are_reused():
+def test_existing_llamacpp_configuration_and_bounded_request_are_reused():
     classifier = MessageClassifier(Settings())
     try:
-        assert classifier.client.provider.name == "ollama"
-        assert classifier.client.provider.base_url == "http://localhost:11434/v1"
-        assert classifier.client.provider.model == "gemma3:1b"
+        assert classifier.client.provider.name == "llamacpp"
+        assert classifier.client.provider.base_url == "http://localhost:8013/v1"
+        assert classifier.client.provider.model == "qwen3.5-4b"
         assert classifier.client.provider.temperature == 0.0
         assert classifier.client.provider.read_timeout_seconds == 10
         classifier.client.complete_json = Mock(
@@ -379,11 +379,11 @@ def test_existing_ollama_configuration_and_bounded_request_are_reused():
         classifier.close()
 
 
-def test_ollama_request_needs_no_hf_token_and_uses_the_existing_endpoint():
+def test_llamacpp_request_needs_no_hf_token_and_uses_the_existing_endpoint():
     settings = Settings(
         hf_api_token="",
-        condition_ai_local_base="http://host.docker.internal:11434/v1",
-        medical_condition_ai_local_model="gemma3:1b",
+        condition_ai_local_base="http://host.docker.internal:8013/v1",
+        medical_condition_ai_local_model="qwen3.5:4b",
         message_classification_timeout_seconds=17,
         message_classification_max_output_tokens=250,
     )
@@ -392,28 +392,24 @@ def test_ollama_request_needs_no_hf_token_and_uses_the_existing_endpoint():
 
     def respond(request):
         requests.append(request)
-        return httpx.Response(
-            200,
-            json={
-                "message": {"role": "assistant", "content": '{"intent":"diverse"}'},
-                "done": True,
-            },
-        )
+        event = {
+            "choices": [{"delta": {"content": '{"intent":"diverse"}'}, "finish_reason": "stop"}]
+        }
+        return httpx.Response(200, text=f"data: {json.dumps(event)}\n\ndata: [DONE]\n\n")
 
     try:
         classifier.client.http.close()
         classifier.client.http = httpx.Client(transport=httpx.MockTransport(respond))
         assert classifier("O întrebare generală", {}).intent == "diverse"
         assert len(requests) == 1
-        assert str(requests[0].url) == "http://host.docker.internal:11434/api/chat"
+        assert str(requests[0].url) == "http://host.docker.internal:8013/v1/chat/completions"
         assert "Authorization" not in requests[0].headers
         payload = json.loads(requests[0].content)
-        assert payload["model"] == "gemma3:1b"
-        assert payload["options"]["temperature"] == 0.0
-        assert payload["think"] is False
-        assert payload["options"]["num_predict"] == 250
-        assert payload.get("stream", False) is False
-        schema = payload["format"]
+        assert payload["model"] == "qwen3.5-4b"
+        assert payload["temperature"] == 0.0
+        assert payload["chat_template_kwargs"] == {"enable_thinking": False}
+        assert payload["max_tokens"] == 250
+        schema = payload["response_format"]["json_schema"]["schema"]
         branches = schema["oneOf"]
         assert [branch["properties"]["intent"]["enum"][0] for branch in branches] == [
             "remedii",
@@ -445,12 +441,12 @@ def test_ollama_request_needs_no_hf_token_and_uses_the_existing_endpoint():
             assert classifier("A general question", {}).intent == "diverse"
         english_payload = json.loads(requests[-1].content)
         assert english_payload["messages"][0]["content"] == read_prompt(PROMPT, "en")
-        assert english_payload["format"] == schema
+        assert english_payload["response_format"]["json_schema"]["schema"] == schema
     finally:
         classifier.close()
 
 
-def test_failed_ollama_response_is_unavailable_without_a_hf_fallback():
+def test_failed_local_response_is_unavailable_without_a_hf_fallback():
     classifier = MessageClassifier(Settings(hf_api_token="synthetic"))
     try:
         response = Mock()

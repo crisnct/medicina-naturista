@@ -1,4 +1,4 @@
-"""Small, validated intent decisions through the existing local Ollama model."""
+"""Small, validated intent decisions through the local classifier model."""
 
 from __future__ import annotations
 
@@ -14,15 +14,11 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from backend.ai import classifier_model
-from backend.ai.client import OllamaReportClient
+from backend.ai.client import LocalServerClient
 from backend.ai.conditions import _normalize
 from backend.ai.herb_repository import HerbCatalogUnavailable
 from backend.ai.herbs import HerbCatalog
-from backend.ai.providers import (
-    LOCAL_CLASSIFIER_CONTEXT_TOKENS,
-    LOCAL_CLASSIFIER_NUM_GPU,
-    ProviderConfig,
-)
+from backend.ai.providers import ProviderConfig
 from backend.ai.query_terms import plain
 from backend.config import Settings
 from backend.core.errors import ModelLoadRequired
@@ -49,6 +45,7 @@ from backend.core.learning import (
     THEMES_LEVEL,
     Level,
 )
+from backend.core.llama_servers import server_alias
 from backend.core.source_scope import restricted
 
 logger = logging.getLogger("naturist.classification")
@@ -914,16 +911,12 @@ class MessageClassifier:
         self.herb_catalog = herb_catalog
         self.prompt = read_prompt(PROMPT, "ro")
         self.english_prompt = read_prompt(PROMPT, "en")
-        # Native Ollama requests support an explicit residency timeout without an extra request.
-        self.client = OllamaReportClient(
+        self.client = LocalServerClient(
             ProviderConfig(
-                name="ollama",
-                label="Ollama (local)",
+                name="llamacpp",
+                label="llama.cpp (local)",
                 base_url=settings.condition_ai_local_base,
-                keep_alive_seconds=settings.ollama_keep_alive_seconds,
-                keep_alive_policy=lambda: classifier_model.keep_alive("classify"),
-                thinking=False,
-                model=settings.medical_condition_ai_local_model,
+                model=server_alias(settings.medical_condition_ai_local_model),
                 # Keep the bounded output budget for the final routing JSON.
                 reasoning_effort="none",
                 api_key=lambda: "",
@@ -933,8 +926,6 @@ class MessageClassifier:
                 send_store=False,
                 max_context_chars=0,
                 max_output_tokens=settings.message_classification_max_output_tokens,
-                context_tokens=LOCAL_CLASSIFIER_CONTEXT_TOKENS,
-                num_gpu=LOCAL_CLASSIFIER_NUM_GPU,
                 read_timeout_seconds=settings.message_classification_timeout_seconds,
                 stream=False,
                 temperature=0.0,
@@ -1190,7 +1181,7 @@ class MessageClassifier:
             raise
         except Exception as exc:
             logger.warning(
-                "classification_failed provider=ollama model=%s stage=classification "
+                "classification_failed provider=llamacpp model=%s stage=classification "
                 "type=%s reason=%s validation_errors=%s duration_ms=%s",
                 self.client.provider.model,
                 type(exc).__name__,

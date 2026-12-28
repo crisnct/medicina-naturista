@@ -5,7 +5,7 @@ The segments of the message go to a small AI model, which answers, per segment,
 with a condition name and a few synonyms — the shape of one dictionary line. The
 answer becomes an ordinary `Condition` and its segment a `whole_condition`
 segment (with_ai_conditions()), so search, chat and PDF treat it exactly like a
-condition from the dictionary. Identification uses only the host Ollama model.
+condition from the dictionary. Identification uses only the local classifier model.
 Any failure means "not identified"; no other AI provider is contacted."""
 
 from __future__ import annotations
@@ -21,16 +21,13 @@ from typing import Any
 import httpx
 
 from backend.ai import classifier_model, conditions
-from backend.ai.client import AIUnavailable, OllamaReportClient, ResponsesClient
+from backend.ai.client import AIUnavailable, LocalServerClient, ResponsesClient
 from backend.ai.conditions import Condition, QuerySegment, ResolvedQuery, _normalize, resolve_query
-from backend.ai.providers import (
-    LOCAL_CLASSIFIER_CONTEXT_TOKENS,
-    LOCAL_CLASSIFIER_NUM_GPU,
-    ProviderConfig,
-)
+from backend.ai.providers import ProviderConfig
 from backend.config import settings
 from backend.core.contracts import IdentifiedCondition
 from backend.core.language import Language, current_language, read_prompt
+from backend.core.llama_servers import server_alias
 
 logger = logging.getLogger("naturist.condition_ai")
 
@@ -70,26 +67,21 @@ class _BackendFailure(Exception):
         self.reason = reason
 
 
-# Local Ollama is the only provider for condition identification.
+# The local classifier's llama-server is the only provider for condition identification.
 def _provider() -> ProviderConfig:
     return ProviderConfig(
-        name="ollama",
-        label="Ollama (local)",
+        name="llamacpp",
+        label="llama.cpp (local)",
         base_url=settings.condition_ai_local_base,
-        keep_alive_seconds=settings.ollama_keep_alive_seconds,
-        keep_alive_policy=lambda: classifier_model.keep_alive("condition"),
-        thinking=False,
-        model=settings.medical_condition_ai_local_model,
+        model=server_alias(settings.medical_condition_ai_local_model),
         reasoning_effort="none",
         api_key=lambda: "",
         api_key_env="",
         api_key_required=False,
-        json_format=None,
+        json_format="response_format",
         send_store=False,
         max_context_chars=0,
         max_output_tokens=settings.condition_ai_max_output_tokens,
-        context_tokens=LOCAL_CLASSIFIER_CONTEXT_TOKENS,
-        num_gpu=LOCAL_CLASSIFIER_NUM_GPU,
         read_timeout_seconds=settings.condition_ai_timeout_seconds,
         stream=False,
         temperature=0.0,
@@ -104,7 +96,7 @@ def _client() -> ResponsesClient:
     provider = _provider()
     key = (provider.base_url, provider.model)
     if key not in _clients:
-        _clients[key] = OllamaReportClient(provider, replace(settings, ai_stream=False))
+        _clients[key] = LocalServerClient(provider, replace(settings, ai_stream=False))
     return _clients[key]
 
 
@@ -154,7 +146,7 @@ def _validate(raw: Any, segment_count: int) -> tuple[IdentifiedCondition, ...]:
         answers[index] = {"index": index, "name": name, "terms": terms}
     if len(answers) < len(entries):
         logger.warning(
-            "condition_ai_items_discarded provider=ollama model=%s "
+            "condition_ai_items_discarded provider=llamacpp model=%s "
             "stage=condition_validation discarded=%s total=%s",
             settings.medical_condition_ai_local_model,
             len(entries) - len(answers),
@@ -163,7 +155,7 @@ def _validate(raw: Any, segment_count: int) -> tuple[IdentifiedCondition, ...]:
     return tuple(answers[index] for index in sorted(answers))
 
 
-# Ask Ollama once; a failed request never triggers another provider.
+# Ask the model once; a failed request never triggers another provider.
 def _ask(texts: tuple[str, ...]) -> tuple[IdentifiedCondition, ...]:
     return _ask_client(_client(), texts)
 
@@ -222,7 +214,7 @@ def identify_conditions(resolved: ResolvedQuery) -> AIConditionResult:
         result = AIConditionResult(reason=failure.reason, backend="local")
     except Exception as exc:
         logger.error(
-            "condition_ai_unexpected_error provider=ollama model=%s type=%s",
+            "condition_ai_unexpected_error provider=llamacpp model=%s type=%s",
             settings.medical_condition_ai_local_model,
             type(exc).__name__,
         )

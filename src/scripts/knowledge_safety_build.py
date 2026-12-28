@@ -21,7 +21,7 @@ from typing import Any
 
 from backend.ai.knowledge_index_levels import safety_model, safety_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
-from backend.config import Settings, safety_vllm_choice
+from backend.config import Settings
 from backend.core.errors import ApplicationError, OperationCancelled, OperationTimedOut
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, language_scope
 from backend.core.learning import SAFETY_LEVEL, dataset_counters
@@ -125,13 +125,9 @@ def build_safety(
     finally:
         finished.set()
         thread.join(timeout=2)
-        # Free the host Ollama's memory. A vLLM server is stopped by the extension itself.
-        released: set[str] = set()
-        ollama_model = "" if safety_vllm_choice(settings) else settings.herb_safety_generation_model
-        for name in (settings.herb_association_ai_model, ollama_model):
-            if name and name not in released:
-                released.add(name)
-                release_index_model(_with_model(settings, name))
+        # The rankings' llama-server, if one still runs, leaves; the lists' vLLM server is
+        # stopped by the extension itself.
+        release_index_model(settings)
     total = int(figures.get("safety_batches", 0))
     # A run on part of the products only filled the cache: the published lists stay as they are.
     warmed = (
@@ -174,12 +170,6 @@ def build_warnings(settings: Settings) -> dict[str, Any]:
         prepared = run_caution_ranking(settings)
         published[RANKING_LANGUAGE] = run_caution_ranking(settings, publish=prepared["run_id"])
     return {"level": LEVEL, "warnings": True, "published": True, "runs": published}
-
-
-def _with_model(settings: Settings, name: str) -> Settings:
-    from dataclasses import replace
-
-    return replace(settings, herb_association_ai_model=name)
 
 
 # A stopped or failed run keeps its progress; the next start continues it from the cache.

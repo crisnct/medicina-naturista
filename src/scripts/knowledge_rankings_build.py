@@ -18,10 +18,9 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
-import httpx
-
 from backend.ai.knowledge_index_levels import positive_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.ai.model_runtime import use_host_servers
 from backend.config import Settings
 from backend.core.errors import ApplicationError, OperationCancelled, OperationTimedOut
 from backend.core.language import Language
@@ -33,12 +32,10 @@ logger = logging.getLogger("naturist.knowledge")
 LEVEL = POSITIVE_LEVEL
 # Seconds between two writes of the progress counters.
 PROGRESS_SECONDS = 5.0
-# The host agent waits up to 60 s for Ollama to answer after starting it.
-OLLAMA_START_TIMEOUT_SECONDS = 90.0
 
 
-# The same Ollama through its address on the host: Compose reaches it by the name the containers
-# use, a process on the Windows host through the loopback (as the index build always did).
+# The rankings' llama-server through its address on the host: Compose reaches it by the name the
+# containers use, a process on the Windows host through the loopback.
 def host_settings(settings: Settings) -> Settings:
     import sys
 
@@ -47,17 +44,6 @@ def host_settings(settings: Settings) -> Settings:
         authority = "127.0.0.1" + (f":{base.port}" if base.port is not None else "")
         return replace(settings, herb_association_ai_base=base._replace(netloc=authority).geturl())
     return settings
-
-
-# The host Ollama may be stopped (its tray app quit, or a Colibri report stopped it): the host agent
-# starts it through the orchestrator's relay and answers at once when it already runs. Without an
-# orchestrator the call is skipped and the analysis reports the refused connection itself.
-def ensure_ollama(settings: Settings) -> None:
-    url = f"http://127.0.0.1:{settings.llm_orchestrator_host_port}/host-agent/ollama/start"
-    try:
-        httpx.post(url, timeout=OLLAMA_START_TIMEOUT_SECONDS).raise_for_status()
-    except httpx.HTTPError as exc:
-        logger.warning("ollama_start_skipped type=%s", type(exc).__name__)
 
 
 # The figures of the analysis the page shows under the progress of the rankings.
@@ -106,8 +92,9 @@ def build_rankings(
     totals = [0, 0]
     started: list[bool] = []
 
+    # The first request starts the server, through the host agent.
     def start_model() -> None:
-        ensure_ollama(settings)
+        use_host_servers(settings)
         started.append(True)
 
     # Between two requests of the model, never inside one: the answers already given are cached.
@@ -194,7 +181,7 @@ def build_rankings(
         _finish(repository, run_id, totals, counters, "failed")
         raise
     finally:
-        # The model is the host Ollama's: free its memory, as the index build always did.
+        # Free the model's memory, as the index build always did.
         if started:
             release_index_model(settings)
     counters.update(

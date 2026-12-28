@@ -15,12 +15,12 @@ class SettingsTests(unittest.TestCase):
         from backend.ai import condition_ai
         from backend.ai.message_classification import MessageClassifier
 
-        config = Settings.from_env({"MEDICAL_CONDITION_AI_LOCAL_MODEL": "gemma4:12b"})
+        config = Settings.from_env({"MEDICAL_CONDITION_AI_LOCAL_MODEL": "llamacpp-qwen3.5:4b"})
         classifier = MessageClassifier(config)
         try:
             with patch.object(condition_ai, "settings", config):
-                self.assertEqual(condition_ai._provider().model, "gemma4:12b")
-            self.assertEqual(classifier.client.provider.model, "gemma4:12b")
+                self.assertEqual(condition_ai._provider().model, "qwen3.5-4b")
+            self.assertEqual(classifier.client.provider.model, "qwen3.5-4b")
         finally:
             classifier.close()
 
@@ -52,7 +52,7 @@ class SettingsTests(unittest.TestCase):
         )
         association = Settings.from_env(
             {
-                "KNOWLEDGE_RANKINGS_MODEL": "ollama-qwen3.5:4b",
+                "KNOWLEDGE_RANKINGS_MODEL": "llamacpp-qwen3.5:9b",
                 "HERB_ASSOCIATION_AI_MAX_PAIRS": "3",
                 "HERB_ASSOCIATION_AI_MAX_PASSAGE_CHARS": "800",
                 "HERB_SAFETY_AI_MAX_REQUESTS": "25",
@@ -60,7 +60,7 @@ class SettingsTests(unittest.TestCase):
                 "HERB_SAFETY_AI_MAX_OUTPUT_TOKENS": "4096",
             }
         )
-        self.assertEqual(association.herb_association_ai_model, "qwen3.5:4b")
+        self.assertEqual(association.herb_association_ai_model, "qwen3.5:9b")
         self.assertEqual(association.herb_association_ai_max_pairs, 3)
         self.assertEqual(association.herb_association_ai_max_passage_chars, 800)
         self.assertEqual(association.herb_association_ai_max_units, 6)

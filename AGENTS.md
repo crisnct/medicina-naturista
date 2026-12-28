@@ -232,12 +232,13 @@ aliases for the Windows lock.
 
 ## AI/LLM specifics
 
-- Four report providers behind one `AIProtocol`: Ollama (local), DeepSeek, xAI
+- Report providers behind one `AIProtocol`: vLLM, llama.cpp and Colibri (local), DeepSeek, xAI
   and Hugging Face routing. Report generation is owner-only for every model.
   Transport differences — JSON-mode field, `store`,
   reasoning effort, context budget — live in `ai/providers.py`, not in call sites.
-- Message classification and unknown-condition identification use **only** the host Ollama model
-  (`MEDICAL_CONDITION_AI_LOCAL_MODEL`, temperature 0, strict JSON schema), with no fallback to a
+- Message classification and unknown-condition identification use **only** the local classifier
+  (`MEDICAL_CONDITION_AI_LOCAL_MODEL`, `qwen3.5-4b` on the host's llama-server, CPU port 8013,
+  temperature 0, strict JSON schema), with no fallback to a
   cloud provider. A failure degrades gracefully to the existing flow; it never escalates.
 - The index, the rankings and the safety lists (plan 2026-11-30): `scripts.build_knowledge` with their numbers runs the index sync
   (`scripts/knowledge_index_build.py`, wrapping `build_hybrid_index.build`), the positive rankings
@@ -256,7 +257,7 @@ aliases for the Windows lock.
   `aiWork/l1-referinta/` (git-ignored): measure a change of the level there before a full run. The
   chat is closed (`503 LEARNING_IN_PROGRESS`, `GET /api/learning-notice`) while any level runs, and a
   failed run keeps its error (`knowledge_runs.error`, migration `064`) for the admin's error window.
-- Product safety lists (the safety lists level, plan 2026-12-11, migration `078`): the model is told only `safety_identity` (id, latin, ro, en, category, family; never a synonym), which also keys the cache. A published list is valid per product (`herb_product_safety_results.identity_hash`, `valid_products`), not per catalog: readers pass the valid ids to `herb_safety.MESSAGES_SQL`, and an outdated product shows only its source messages. There is no model deduplication (it removed different risks): exact merge, then the deterministic filters (`filter_result`, bump `FILTER_VERSION`). `KNOWLEDGE_SAFETY_MODEL` is `vllm-qwen3.5:4b` by default (the user chose it on 2026-12-11 although it missed the plan's recall gate): a vLLM model goes through `build_knowledge.KnowledgeModel`, `THINKING_TOKENS` is part of its semantics and its cache digest is the hashed catalog name (`vllm_digest`); an `ollama-` model stays serial. Every model translation in the app goes through `ai/product_name_translation.py`: catalog product names are written in the target language before the model sees the text.
+- Product safety lists (the safety lists level, plan 2026-12-11, migration `078`): the model is told only `safety_identity` (id, latin, ro, en, category, family; never a synonym), which also keys the cache. A published list is valid per product (`herb_product_safety_results.identity_hash`, `valid_products`), not per catalog: readers pass the valid ids to `herb_safety.MESSAGES_SQL`, and an outdated product shows only its source messages. There is no model deduplication (it removed different risks): exact merge, then the deterministic filters (`filter_result`, bump `FILTER_VERSION`). `KNOWLEDGE_SAFETY_MODEL` is `vllm-qwen3.5:4b` by default (the user chose it on 2026-12-11 although it missed the plan's recall gate): a vLLM model goes through `build_knowledge.KnowledgeModel`, `THINKING_TOKENS` is part of its semantics and its cache digest is the hashed catalog name (`vllm_digest`). Every model translation in the app goes through `ai/product_name_translation.py`: catalog product names are written in the target language before the model sees the text.
 - Safety messages from a documentary source (plan 2026-12-09, migrations `065`, `066`): `herb_safety_source_messages` (RO + EN text, `source` = the file name) belongs to no safety lists generation, so a new run keeps it and `assert_integrity` never sees it. Every reader goes through `herb_safety.MESSAGES_SQL` (the active generation's messages `UNION ALL` the table's view by language), so the source messages show only while the language's generation is `ready` and current; each message carries `origin` `model` or `source`, and the report, the dossiers and the links' conflicts label the source ones as such, never as model knowledge. A migration that adds source messages must find each target product exactly once or write nothing.
 - Levels are named, never numbered (plan 2026-12-20): the index, the rankings, the safety lists, the substances,
   the microbes, the facts, the dossiers, the themes, the links (hypotheses of the discovery), the dreams (free
@@ -269,7 +270,7 @@ aliases for the Windows lock.
   `substances_run_id`. The product tops' variables are N1, N2, N3.
 - Multilevel knowledge (migration `047`): `KNOWLEDGE_FACTS_MODEL`, `KNOWLEDGE_DOSSIERS_MODEL`, `KNOWLEDGE_THEMES_MODEL`,
   `KNOWLEDGE_LINKS_MODEL` and `KNOWLEDGE_DREAMS_MODEL`
-  must name a local Ollama or vLLM model of the report catalog (validated in `config.py`); the corpus
+  must name a vLLM model of the report catalog (validated in `config.py`); the corpus
   never goes to an external provider. The levels are Romanian-only unless
   `KNOWLEDGE_ENGLISH_ENABLED` is on: take the languages from `config.knowledge_languages`, never
   from `LANGUAGES`, in the build, the learning control, the chat view and the questions signal. Provenance is `chunks.text_sha256`, never `chunk_id`. The facts
@@ -642,7 +643,7 @@ aliases for the Windows lock.
   `scripts/knowledge_studies.py`): the links and the dreams, only when their run was started with
   `--studies`, check each plant - condition pair of their hypotheses with Europe PMC, PubMed and
   ClinicalTrials.gov through the report's study check and its cache (no EMA). An article counts only
-  when `STUDY_VALIDATION_MODEL` passes it and `llamacpp-qwen3.6:35b-a3b` (thinking off) confirms it
+  when `STUDY_VALIDATION_MODEL` passes it and `llamacpp-qwen4:35b-a3b` (thinking off) confirms it
   (`study_confirmation_system.md`, saved as findings under that model's name); the 4B alone failed the
   plan's gate. The second check stops vLLM and runs on llama-server, before the links' vectors and at
   the dreams' epoch changes. Read at request time, never stored on the items, never given to a model
@@ -659,51 +660,43 @@ aliases for the Windows lock.
   `report_validation.from_model_keys`. Changing a prompt changes the hash of the results built
   with it (positive tops, prohibitions, product safety, knowledge caches), which are then rebuilt.
 - Embeddings are `Qwen/Qwen3-Embedding-4B`, 2560 dimensions: the index is built through the local
-  `vllm-embed` server on the GPU (fp8), questions are embedded by the host Ollama
-  (`qwen3-embedding:4b-q8_0`) on the CPU, and an Ollama failure stops the semantic signal with
-  `SEMANTIC_MODEL_UNAVAILABLE` (`SEMANTIC_MODEL_NOT_PULLED` when the model is not installed). The
-  startup warm-up search runs without the semantic signal, so readiness never depends on Ollama,
-  and loads no model. It stays loaded after a question (`keep_alive` -1), in the web app as in the
-  scripts; in the web app it leaves only when another model needs the RAM (one model per memory)
-  or a Colibri report stops Ollama. Before
+  `vllm-embed` server on the GPU (fp8), questions are embedded by the host's llama-server
+  (`qwen3-embedding-4b`, Q8_0, CPU port 8014, `QUERY_EMBEDDING_API_BASE`), and a server failure stops
+  the semantic signal with `SEMANTIC_MODEL_UNAVAILABLE`. The startup warm-up search runs without the
+  semantic signal, so readiness never depends on that server, and loads no model. In the web app it is
+  started at the first question and stays; a llama.cpp or Colibri report stops it. Before
   a semantic search the chat loads that model through `POST /api/embedding-model/load` when
   `GET /api/embedding-model` says it is not loaded, with a temporary indicator. No other model is
   understood by the code.
-- Ollama loads: every local Ollama model the app uses is loaded by the LLM host agent through the
-  orchestrator (`backend/ai/ollama_loading.py`, `VllmRuntime.load_ollama_model`, agent
-  `POST /ollama/load`): Colibri's server is stopped first (never the agent itself), a stopped
-  Ollama is started, and the model is loaded with its requests' options. Not during a Colibri
-  report; not in native runs or the scripts, where Ollama loads on the first request.
-- One model per memory (web app only): `num_gpu` 0 means RAM, anything else VRAM. Before a load
-  the agent unloads the Ollama models in that memory (and those in RAM when the new model spills
-  there), and before a VRAM load `VllmRuntime` stops the idle vLLM report server. A model in use
-  is never pushed out: the running report's Ollama model is `protect`ed, and a chat load into
-  memory held by a running local report, `vllm-embed` or `vllm-translate` answers `busy`; the chat
-  shows a waiting notice and asks again every 3 s (`GET /api/{embedding,classifier}-model`).
-  Colibri keeps its own rules (stopped before any Ollama load; no load during its report). A
-  llama.cpp report holds both memories: its chat loads answer `busy` too.
-- GPU: before every vLLM start `llm-orchestrator` asks the LLM host agent to unload the host Ollama
-  models that hold GPU memory (`size_vram > 0`) and refuses the start with `OLLAMA_GPU_BUSY` if they
-  are still loaded after 30 s. The orchestrator never calls Ollama itself.
-  Before an Ollama report with another model the app asks the same agent endpoint. The app never
-  calls Ollama's admin API, nor the agent directly: every agent call goes through the orchestrator's
-  `/host-agent/<path>` relay (`LLM_HOST_AGENT_URL` is set on the orchestrator only). Every Ollama request sends
-  `keep_alive` -1 by default (`OLLAMA_KEEP_ALIVE_SECONDS`), so these unloads are what frees the GPU.
-  Exception: in the web app the classifier (`MEDICAL_CONDITION_AI_LOCAL_MODEL`) is loaded before a
-  message's first call and released after its last (`ai/classifier_model.py`, the agent's
-  `POST /ollama/release`); `/api/classify` answers `loadClassifierModel` so the chat can say why.
+- llama.cpp: the app's local text models run on `llama-server` processes of the Windows host, which the
+  LLM host agent starts and stops (`LLAMACPP_MODELS` in `scripts/llm_host_agent.py`, model files in
+  `C:\llama.cpp`): on the GPU port 8012, one at a time, `qwen4-35b-a3b` (the reports) or `qwen3.5-9b`
+  (the rankings); on the CPU, the classifier `qwen3.5-4b` (8013, `ai/classifier_model.py`;
+  `/api/classify` answers `loadClassifierModel` so the chat can say why) and the question embedder
+  (8014). Both start at the first request that needs them and stay until a llama.cpp or Colibri report
+  stops them. Agent API: `POST /llamacpp/start` (`{"model"}`),
+  `POST /llamacpp/stop` (`{}` the GPU server, `{"model"}`, `{"all": true}`), `GET /llamacpp/status`.
+  The app has them started through the orchestrator (`backend/ai/server_loading.py`,
+  `VllmRuntime.load_server`), scripts on the host through its published port (`use_host_servers`);
+  native runs leave the servers to the operator. The app never calls the agent directly: every agent
+  call goes through the orchestrator's `/host-agent/<path>` relay (`LLM_HOST_AGENT_URL` is set on the
+  orchestrator only). Learning levels' local models are vLLM only.
+- Memory: the GPU holds one large model server at a time. Before every vLLM start `llm-orchestrator`
+  stops Colibri and the GPU's llama-server (409 `LLAMACPP_GPU_BUSY` if that does not stop). A running
+  llama.cpp report holds both memories: a chat start of the embedder or the classifier answers `busy`,
+  and the chat shows a waiting notice and asks again every 3 s (`GET /api/{embedding,classifier}-model`).
+  Nothing is started during a Colibri report.
 - Colibri (`colibri-qwen3.8-flash-next:125b`) runs on the Windows host, outside Docker, through the host
   agent `src/scripts/llm_host_agent.py` (logon task from `llm_host_agent_startup.ps1`). Before a
-  Colibri report the app stops the vLLM containers, has the agent close Ollama entirely (restarted
-  through the agent when the job ends, if it ran before) and asks the agent for a RAM/VRAM check; below the thresholds in
-  `core/report_models.py` the job waits for the user's decision (`awaiting_resources`). Any report
-  with another model stops Colibri first. README section "Colibri report model" has the details.
-- llama.cpp (`llamacpp-qwen3.6:35b-a3b`) runs `llama-server` on the Windows host, port 8012, two
-  slots, through the same agent (its `LLAMACPP_*` numbers must match the `ReportModelSpec`). Before
-  its report every Ollama model leaves, the RAM ones too (with them the experts page out), and the
-  vLLM containers and Colibri stop. It stays loaded through cloud reports and stops before another
-  local model, a learning level, a vLLM start or an Ollama load on the GPU. README section
-  "llama.cpp report model".
+  Colibri report the app stops the vLLM containers and every llama-server and asks the agent for a
+  RAM/VRAM check; below the thresholds in `core/report_models.py` the job waits for the user's decision
+  (`awaiting_resources`). Any report with another model stops Colibri first. README section "Colibri
+  report model" has the details.
+- llama.cpp report model (`llamacpp-qwen4:35b-a3b`): two slots on the GPU port (the agent's numbers
+  must match the `ReportModelSpec`). Its report stops the question embedder's and the classifier's
+  servers (with them the experts page out), the vLLM containers and Colibri. It stays loaded through
+  cloud reports and stops before another local model, the rankings, a learning level or a vLLM start.
+  README section "llama.cpp report model".
 - Loaded local models: `GET /api/local-models` (`ai/local_models.py`) shows every visitor the models in
   memory and their RAM/VRAM split, read only through the orchestrator (`/status` and the agent's
   `GET /models`) and cached 3 s for everyone; Colibri's and llama.cpp's splits are estimates. The admin alone

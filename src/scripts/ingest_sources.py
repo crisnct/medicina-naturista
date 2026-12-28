@@ -99,8 +99,8 @@ STOPPED_EXIT = 130
 TRANSLATION_SERVICE = "vllm-translate"
 # The report models' servers, stopped like any model this application leaves on the GPU.
 _RUNNING = frozenset({"running", "restarting"})
-# A stop may first wait for another change of the orchestrator; a start first stops Colibri (up to
-# 120 s) and unloads the host Ollama (up to 60 s).
+# A stop may first wait for another change of the orchestrator; a start first stops Colibri and the
+# GPU's llama-server (up to 120 s each).
 _ORCHESTRATOR_TIMEOUT = httpx.Timeout(420.0, connect=5.0)
 _POLL_SECONDS = 2.0
 _STATE_SECONDS = 2.0
@@ -264,12 +264,6 @@ class Orchestrator:
                 status, body = self._call("POST", stop_path)
                 if status != 200:
                     raise IngestionError("INGEST_GPU_BUSY", f"the {name} server did not stop")
-        status, body = self._call("POST", "/host-agent/ollama/unload")
-        if status == 409:
-            raise IngestionError("INGEST_GPU_BUSY", "Ollama models are still loaded")
-        if status != 200:
-            # Without an agent or an Ollama there is nothing to unload; a full GPU shows by itself.
-            logger.warning("ollama_unload_skipped status=%s code=%s", status, body.get("error"))
 
     def _serving(self) -> bool:
         try:

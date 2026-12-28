@@ -7,7 +7,7 @@ Started by scripts.build_knowledge for the links level (from the administration 
 LLM host agent). It reads the facts' graph that the published themes were built on, validates every
 edge against its passages (knowledge_link_validation, plan 6.5: no model, the last word), runs the
 literature-based discovery on the edges that pass, trains the learned link prediction that ranks the
-candidates (KGE on the GPU, knowledge_kge: the host agent stops Ollama first, and the admin is asked
+candidates (KGE on the GPU, knowledge_kge: the host agent stops the GPU's llama-server first, and the admin is asked
 when the GPU memory is still short; skipped when the admin ranks by Adamic-Adar), and lets
 KNOWLEDGE_LINKS_MODEL write the hypotheses and connections of the best untried candidates (two
 samples each, two more when the first do not agree, then Chain-of-Verification for the hypotheses as
@@ -798,12 +798,12 @@ def _number(value: object) -> float | None:
     return float(value) if isinstance(value, (int, float)) else None
 
 
-# The GPU memory for the KGE training (plan 6.6.4, decided 2026-12-07): the host agent stops Ollama,
-# then measures the free VRAM; while it is short of kge.VRAM_NEEDED_GB the learning window asks the
-# admin (counters `kge_memory`), who closes what holds the GPU and answers retry (the retry file)
-# or gives up (the stop). Nothing but Ollama is stopped here. Without a stop file there is nobody
-# to ask, and an unanswered question ends the run after KGE_MEMORY_WAIT_SECONDS. Returns whether
-# Ollama ran (it is started again after the training) and the free VRAM measured.
+# The GPU memory for the KGE training (plan 6.6.4, decided 2026-12-07): the host agent stops the
+# GPU's llama-server, then measures the free VRAM; while it is short of kge.VRAM_NEEDED_GB the
+# learning window asks the admin (counters `kge_memory`), who closes what holds the GPU and answers
+# retry (the retry file) or gives up (the stop). Nothing else is stopped here; the server starts
+# again when something needs it. Without a stop file there is nobody to ask, and an unanswered
+# question ends the run after KGE_MEMORY_WAIT_SECONDS. Returns the free VRAM measured.
 def free_gpu_for_kge(
     model: KnowledgeModel,
     counters: dict[str, Any],
@@ -811,8 +811,8 @@ def free_gpu_for_kge(
     stop: StopSignal | None,
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
-) -> tuple[bool, float]:
-    was_running = bool(model.host_agent("POST", "/ollama/stop").get("wasRunning"))
+) -> float:
+    model.host_agent("POST", "/llamacpp/stop")
     retry = RetrySignal(stop.path.with_name(RETRY_FILE_NAME)) if stop is not None else None
     asked = clock()
     while True:
@@ -826,8 +826,8 @@ def free_gpu_for_kge(
         if vram >= kge.VRAM_NEEDED_GB:
             if counters.pop("kge_memory", None) is not None:
                 publish()
-            logger.info("kge_memory_free vram_free_gb=%s ollama_was_running=%s", vram, was_running)
-            return was_running, vram
+            logger.info("kge_memory_free vram_free_gb=%s", vram)
+            return vram
         logger.warning("kge_memory_short vram_free_gb=%s needed_gb=%s", vram, kge.VRAM_NEEDED_GB)
         if stop is None or retry is None:
             raise RuntimeError(
@@ -965,15 +965,8 @@ def kge_scores(
     vram: float | None = None
     kept = [pinned] if pinned else []
     if found is None:
-        was_running, vram = free_gpu_for_kge(model, counters, publish, stop)
-        try:
-            found = kge.train(data, progress, stopped, pinned=kept)
-        finally:
-            if was_running:
-                try:
-                    model.host_agent("POST", "/ollama/start")
-                except RuntimeError as exc:
-                    logger.warning("kge_ollama_restart_failed error=%s", str(exc).split(":")[0])
+        vram = free_gpu_for_kge(model, counters, publish, stop)
+        found = kge.train(data, progress, stopped, pinned=kept)
     start = found.report.get("start") or {}
     done = found.report.get("done") or {}
     # The training's cache key: the dreams read the published run's scores by it (plan P24).

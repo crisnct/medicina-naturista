@@ -314,7 +314,7 @@ function WorkingItem({ pool, view }: { pool: Pool; view: LevelView }) {
   );
 }
 
-// A run of the links that waits for GPU memory before its KGE training (Ollama already stopped): the admin
+// A run of the links that waits for GPU memory before its KGE training (llama.cpp already stopped): the admin
 // frees the GPU and retries, or takes the level out of the pool.
 function MemoryItem({ pool, view }: { pool: Pool; view: LevelView }) {
   const memory = view.level.kgeMemory;

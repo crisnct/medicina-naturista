@@ -11,7 +11,7 @@ from typing import Any
 
 import httpx
 
-from backend.ai.client import OllamaReportClient, ResponsesClient
+from backend.ai.client import LocalServerClient, ResponsesClient
 from backend.ai.herb_association_rules import (
     EXCEPTION,
     NEGATIVE,
@@ -29,7 +29,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.providers import ProviderConfig
 from backend.config import Settings
 from backend.core.language import current_language, read_prompt
-from backend.core.operation_context import checkpoint, remaining_timeout
+from backend.core.llama_servers import RANKINGS_DIGEST, RANKINGS_TAG, server_alias
 
 PROMPT_PATH = Path(__file__).parent / "prompts" / "herb_association_classification_system.md"
 TRANSPORT_PATH = PROMPT_PATH.with_name("herb_association_classification_transport.md")
@@ -196,7 +196,7 @@ def verified_recommendation(
     return None
 
 
-# Partition concise provenance spans locally after inference; these spans are not sent to Ollama.
+# Partition concise provenance spans locally after inference; these spans are not sent to the model.
 def quotation_spans(
     text: str, prefix: str = "", *, max_chars: int = 1000
 ) -> dict[str, tuple[int, int]]:
@@ -252,7 +252,7 @@ def response_schema(payload: dict[str, Any]) -> dict[str, Any]:
     return schema
 
 
-class AssociationClient(OllamaReportClient):
+class AssociationClient(LocalServerClient):
     # This client is owned by one serial preparation worker, never shared with report jobs.
     def complete_json(self, system: str, user: str, max_tokens: int) -> dict[str, Any]:
         self.provider = replace(self.provider, response_schema=response_schema(json.loads(user)))
@@ -389,6 +389,8 @@ def pack_batches(
             condition_synonyms=condition_synonyms,
         )
         payload = json.loads(serialized)
+        # The size budget of a request, serialized as the first transport sent it: unchanged, so
+        # the same pending relations form the same requests.
         envelope = json.dumps(
             {
                 "model": settings.herb_association_ai_model,
@@ -411,8 +413,8 @@ def pack_batches(
             separators=(",", ":"),
         )
         size = len(envelope)
-        # Character budgets bound memory; Ollama enforces its real token window with
-        # truncate=false and shift=false. UTF-8 bytes are not a usable tokenizer here.
+        # Character budgets bound memory; the server refuses a request above its token window
+        # instead of cutting it. UTF-8 bytes are not a usable tokenizer here.
         return (
             len(batch) <= min(20, settings.herb_association_ai_max_pairs)
             and (
@@ -563,29 +565,18 @@ def validate_response(
 
 
 def model_digest(settings: Settings) -> str:
-    with httpx.Client(trust_env=False, follow_redirects=False) as http:
-        response = http.get(
-            settings.herb_association_ai_base.removesuffix("/v1") + "/api/tags",
-            timeout=remaining_timeout(settings.herb_association_ai_timeout_seconds),
-        )
-        response.raise_for_status()
-        models = response.json().get("models", [])
-    checkpoint()
-    for model in models:
-        if model.get("name") == settings.herb_association_ai_model:
-            digest = model.get("digest")
-            if isinstance(digest, str) and re.fullmatch(r"(?:sha256:)?[0-9a-f]{64}", digest):
-                return digest
-    raise ValueError("POSITIVE_MODEL_UNAVAILABLE")
+    if settings.herb_association_ai_model != RANKINGS_TAG:
+        raise ValueError("POSITIVE_MODEL_UNAVAILABLE")
+    return RANKINGS_DIGEST
 
 
 def make_client(settings: Settings) -> ResponsesClient:
     provider = ProviderConfig(
-        name="ollama",
-        label="Ollama (local)",
+        name="llamacpp",
+        label="llama.cpp (local)",
         base_url=settings.herb_association_ai_base,
-        model=settings.herb_association_ai_model,
-        reasoning_effort=None,
+        model=server_alias(settings.herb_association_ai_model),
+        reasoning_effort="none",
         api_key=lambda: "",
         api_key_env="",
         api_key_required=False,
@@ -597,8 +588,6 @@ def make_client(settings: Settings) -> ResponsesClient:
         stream=False,
         temperature=0.0,
         response_schema=None,
-        context_tokens=settings.herb_association_ai_context_tokens,
-        thinking=False,
     )
     client = AssociationClient(
         provider,

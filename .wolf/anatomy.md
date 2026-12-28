@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T06:52:36.965Z
-> Files: 1438 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T08:40:11.595Z
+> Files: 1450 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~17931 tok)
+- `AGENTS.md` — AGENTS.md (~17741 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
-- `docker-compose.yaml` — Docker Compose: 2 services (~6720 tok)
+- `docker-compose.yaml` — Docker Compose: 2 services (~6658 tok)
 - `pyproject.toml` — " = ["E402"] (~1136 tok)
-- `README.md` — Project documentation (~90959 tok)
+- `README.md` — Project documentation (~88652 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -78,19 +78,19 @@
 
 ## .claude/rules/
 
-- `compose-models.md` — Model servers (~179 tok)
+- `compose-models.md` — Model servers (~181 tok)
 - `database-and-tests.md` — Migrations and tests (~186 tok)
 - `learning-levels.md` — Learning levels (~2857 tok)
 - `texts-and-prompts.md` — Texts and prompts (~213 tok)
 
 ## .claude/skills/medicina-engineering/
 
-- `architecture.md` — Senior architect — architecture documentation (~2130 tok)
+- `architecture.md` — Senior architect — architecture documentation (~2134 tok)
 - `database-engineering.md` — Senior Python developer — database expert (~2050 tok)
-- `devops-docker-ci.md` — DevOps engineer — Docker, Compose, GitHub Actions (~1438 tok)
+- `devops-docker-ci.md` — DevOps engineer — Docker, Compose, GitHub Actions (~1493 tok)
 - `draw-io.md` — draw.io diagrams (~920 tok)
-- `embeddings-engineering.md` — Senior Python developer — embeddings specialist (~2329 tok)
-- `python-code-review.md` — Senior Python lead — code review (~1190 tok)
+- `embeddings-engineering.md` — Senior Python developer — embeddings specialist (~2414 tok)
+- `python-code-review.md` — Senior Python lead — code review (~1170 tok)
 - `python-development.md` — Senior Python developer — general development (~3259 tok)
 - `SKILL.md` — Engineering roles for medicina-naturista (~1032 tok)
 - `xmind-architecture.md` — Senior architect — the architecture diagrams (~849 tok)
@@ -308,6 +308,7 @@
 - `2026-12-26-buton-cauta-studii-la-ipoteze.md` — Plan: butonul "Caută studii" la ipoteze (~2790 tok)
 - `2026-12-26-studii-stiintifice-in-ipoteze.md` — Plan: studiile stiintifice incorporate in ipoteze (~3489 tok)
 - `2026-12-26-validare-consensus-produse-raport.md` — Plan: a cincea sursa pentru uz_intern / uz_extern - Consensus (consensus.app) (~5277 tok)
+- `2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md` — Plan: fara Ollama; Qwen4 35B-A3B pentru rapoarte si trei modele mutate pe llama.cpp (~4393 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
@@ -1121,6 +1122,14 @@
 - `pipeline_ab.py` — A/B: the extractor with PaddleOCR read sequentially (A) or on its background thread (B). (~364 tok)
 - `pipeline_overhead.py` — Pipelining gain measured independently of GPU speed: wall time minus PaddleOCR worker time. (~612 tok)
 
+## aiWork/ollama-removal/
+
+- `f1.py` — F1: the three moved models on llama-server against what Ollama answered (ref.py). (~2629 tok)
+- `messages.py` — The messages Ollama and llama-server answer in F0 and F1 of the Ollama removal plan. (~857 tok)
+- `ref.py` — F0: what Ollama answers today, saved before the three models leave it. Read-only. (~1990 tok)
+- `report.py` — F1: the gastritis report of 2026-12-13 (24 fragments, L4 dossier) with the app's llama.cpp client. (~923 tok)
+- `speed.py` — F1: how fast one llama-server setting reads and writes, on one short request. (~642 tok)
+
 ## aiWork/phenol-lucru/
 
 - `probe_ema_cantitati.py` — Checks whether EMA's herbal monographs state how much of an active substance a plant holds. (~658 tok)
@@ -1399,22 +1408,24 @@
 
 ## architecture/
 
-- `chatbot-external-connections.drawio` (~50831 tok)
+- `chatbot-external-connections.drawio` (~49959 tok)
 - `facts-and-graph.drawio` (~9239 tok)
-- `final-report-generation.drawio` — Declares copy (~52582 tok)
-- `fragment-search-and-scoring.drawio` (~45630 tok)
-- `hybrid-index-generation.drawio` (~57356 tok)
+- `final-report-generation.drawio` — Declares copy (~52126 tok)
+- `fragment-search-and-scoring.drawio` (~45607 tok)
+- `hybrid-index-generation.drawio` (~57340 tok)
 - `knowledge-graph.drawio` (~9948 tok)
 - `l0-index-learning.drawio` (~9202 tok)
-- `l1-product-rankings.drawio` (~9037 tok)
+- `l1-product-rankings.drawio` (~9038 tok)
 - `l2-product-safety.drawio` (~8679 tok)
 - `l3-facts-and-graph.drawio` (~9218 tok)
 - `l6-temporary-graph.drawio` (~8927 tok)
 - `links-temporary-graph.drawio` (~8964 tok)
-- `local-ai-models.drawio` (~22554 tok)
-- `message-classification-plan.drawio` (~47186 tok)
-- `README.md` — Project documentation (~1247 tok)
-- `source-ingestion.drawio` (~4470 tok)
+- `local-ai-models.drawio` (~21827 tok)
+- `message-classification-plan.drawio` (~47227 tok)
+- `natural-product-condition-classification.drawio` — Declares restrictions (~30051 tok)
+- `README.md` — Project documentation (~1252 tok)
+- `report-generation-background.drawio` (~9965 tok)
+- `source-ingestion.drawio` (~4464 tok)
 
 ## medicina-naturista-documente/data/documents/en/Partial Safe/Cristians Reports/
 
@@ -1422,25 +1433,25 @@
 
 ## src/backend/
 
-- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~16181 tok)
+- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~14831 tok)
 
 ## src/backend/ai/
 
 - `chembl_download.py` — The download of ChEMBL's indications, started from the Administration page (plan 2026-12-22-indicati (~1847 tok)
 - `chembl_indications.py` — ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the cleaning (~3263 tok)
 - `chembl_repository.py` — The stored indications of ChEMBL (migration 115): replaced as a whole by a download, read by name. (~1318 tok)
-- `classifier_model.py` — The local classifier model (message classification and condition identification) is in Ollama (~992 tok)
-- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~22118 tok)
+- `classifier_model.py` — The local classifier model (message classification and condition identification): its (~529 tok)
+- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~19276 tok)
 - `cloud_cost.py` — What a paid request to the cloud model costs (plan 2026-12-18-cost-deepseek-l8-l9.md, C2). (~1014 tok)
-- `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3564 tok)
+- `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3499 tok)
 - `condition_repository.py` — Ordered PostgreSQL condition snapshots shared by retrieval and indexing. (~1579 tok)
 - `conditions.py` — Medical-condition matching over an ordered PostgreSQL catalog snapshot. (~5902 tok)
 - `duke_contents.py` — Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0) as a source of the amounts of the (~2594 tok)
-- `effort.py` — Map the user-selected report effort to each provider's own reasoning parameter. (~264 tok)
-- `embedding_model.py` — Embedding model profiles and the two clients of the one local model, Qwen3-Embedding-4B, (~3846 tok)
+- `effort.py` — Map the user-selected report effort to each provider's own reasoning parameter. (~216 tok)
+- `embedding_model.py` — Embedding model profiles and the two clients of the one local model, Qwen3-Embedding-4B, (~3340 tok)
 - `english_inflections.py` — Catalog-scoped British English noun forms from the bundled Hunspell dictionary. (~970 tok)
 - `herb_alignment.py` — Which English fragments show a Romanian piece of evidence (plan 2026-12-11, P2). (~1602 tok)
-- `herb_association_classification.py` — Bounded local-only polarity classification; validated quotations are source provenance. (~6407 tok)
+- `herb_association_classification.py` — Bounded local-only polarity classification; validated quotations are source provenance. (~6382 tok)
 - `herb_association_rules.py` — Conservative source-polarity rules over unchanged indexed text and primary conditions. (~16200 tok)
 - `herb_association_scope.py` — Verify local disease identities and source boundaries without fuzzy equivalence. (~2170 tok)
 - `herb_caution_projection.py` — Project warnings locally from existing rules and validated model responses; never infer. (~2968 tok)
@@ -1465,7 +1476,7 @@
 - `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7667 tok)
 - `herb_substances.py` — The substances level of the learning: the bioactive substances a model names for a catalog (~7715 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
-- `hypothesis_studies.py` — The scientific studies of the hypotheses of the links and of the dreams (plan (~9393 tok)
+- `hypothesis_studies.py` — The scientific studies of the hypotheses of the links and of the dreams (plan (~9392 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
 - `ingestion_control.py` — The admin's ingestion of new sources (plan 2026-12-14): admission, upload, start, stop and state. (~10328 tok)
@@ -1487,7 +1498,7 @@
 - `knowledge_facts.py` — The facts level of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~11280 tok)
 - `knowledge_graph_export.py` — The published facts graph as "Vizualizare graf" of the Administrare page draws it (plan 2026-12-22): (~2245 tok)
 - `knowledge_index_levels.py` — What the index, the rankings and the safety lists were built with (plan 2026-11-30): the hash (~818 tok)
-- `knowledge_kge.py` — The learned link prediction of the links (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4710 tok)
+- `knowledge_kge.py` — The learned link prediction of the links (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4715 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
@@ -1521,12 +1532,12 @@
 - `knowledge_theme_patterns.py` — The patterns and gaps the themes level counts over its condition themes (plan 5.3) and the text (~3638 tok)
 - `knowledge_themes.py` — The themes level of the multilevel knowledge: the themes, groups of related dossiers (plan 5.3). (~5225 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~11574 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6045 tok)
-- `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~3010 tok)
-- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~16059 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6047 tok)
+- `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2890 tok)
+- `message_classification.py` — Small, validated intent decisions through the local classifier model. (~15940 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~3670 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~13131 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11125 tok)
 - `node_details.py` — What the published facts and links hold about the nodes of one entity: the reads that the details of (~960 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `pair_evidence_page.py` — The page of all the articles of a pair (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md, D5) (~1679 tok)
@@ -1534,7 +1545,7 @@
 - `pair_evidence.py` — The evidence of the microbes level's pairs (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md) (~1650 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
 - `product_name_translation.py` — Product names are written in the target language before a model translates a text (plan (~3003 tok)
-- `providers.py` — Per-provider transport settings for report generation. (~3032 tok)
+- `providers.py` — Per-provider transport settings for report generation. (~2100 tok)
 - `pubchem_effects.py` — What PubChem's laboratory measurements say about a pair of a published substance and a catalog (~3683 tok)
 - `pubchem_repository.py` — The microbes level's PubChem storage (migration 109): what PubChem answered, kept outside the runs s (~3467 tok)
 - `pubmed_evidence.py` — The PubMed evidence of the microbes level's pairs (plan 2026-12-19-dovada-pubmed-pentru-l9.md): (~738 tok)
@@ -1542,7 +1553,8 @@
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3196 tok)
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~5769 tok)
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~2384 tok)
-- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11376 tok)
+- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11637 tok)
+- `server_loading.py` — The app's own local models run on llama-server processes of the host, which the LLM host agent (~846 tok)
 - `source_contents.py` — The amounts of the substances from the public sources, put over the model's (plan (~1536 tok)
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and (~3016 tok)
 - `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of (~14027 tok)
@@ -1551,7 +1563,7 @@
 - `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6736 tok)
 - `substance_microbe_view.py` — What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive (~5267 tok)
 - `substance_microbes.py` — The microbes level of the learning: the microorganisms a model says each published bioactive (~4925 tok)
-- `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1711 tok)
+- `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1659 tok)
 
 ## src/backend/ai/prompts/
 
@@ -1618,25 +1630,26 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~11002 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36810 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~11010 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36814 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1264 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~7553 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~443 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~21714 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~21719 tok)
+- `llama_servers.py` — The llama-server processes of the app's own local models, besides the report models, by the (~361 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6875 tok)
-- `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2718 tok)
+- `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2719 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
-- `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~2911 tok)
+- `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~4509 tok)
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2330 tok)
-- `report_models.py` — Supported report choices and their immutable provider routing. (~3864 tok)
+- `report_models.py` — Supported report choices and their immutable provider routing. (~3306 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
-- `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26964 tok)
+- `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~18272 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~27191 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1751,20 +1764,20 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~38270 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~39168 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~38090 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38984 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1533 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~32235 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31917 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
 
 - `admin.css` — Styles: 107 rules, 9 vars (~8788 tok)
-- `App.test.tsx` — capacityMessage (~1534 tok)
+- `App.test.tsx` — capacityMessage (~1558 tok)
 - `App.tsx` — App (~2444 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~462 tok)
@@ -1776,8 +1789,8 @@
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~8431 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~12148 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~8427 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~12108 tok)
 
 ## src/frontend/components/
 
@@ -1792,8 +1805,8 @@
 - `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)
-- `GeneratePanel.test.tsx` — message (~1014 tok)
-- `GeneratePanel.tsx` — MODEL_LABELS (~7084 tok)
+- `GeneratePanel.test.tsx` — message (~1010 tok)
+- `GeneratePanel.tsx` — MODEL_LABELS (~6959 tok)
 - `GenerationBatchEstimate.tsx` — Typing in a limit field must not ask the server for a count on every keystroke. (~900 tok)
 - `GenerationDurationEstimate.tsx` — GenerationDurationEstimate (~718 tok)
 - `GenerationReportPreview.tsx` — Large state marks beside a batch's line; the state text next to them stays the accessible name. (~2401 tok)
@@ -1818,7 +1831,7 @@
 - `LegalPage.tsx` — Items (~430 tok)
 - `LevelIcon.tsx` — What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes (~1128 tok)
 - `LocalModelsDock.tsx` — OPEN_KEY (~776 tok)
-- `LocalModelsList.tsx` — RUNTIMES (~2100 tok)
+- `LocalModelsList.tsx` — RUNTIMES (~2097 tok)
 - `MessageBubble.tsx` — MessageBubble (~1217 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
@@ -1841,8 +1854,8 @@
 
 - `useCategories.test.tsx` — client (~350 tok)
 - `useCategories.ts` — Exports useCategories (~604 tok)
-- `useConversation.test.tsx` — signals (~2391 tok)
-- `useConversation.ts` — Exports useConversation (~2537 tok)
+- `useConversation.test.tsx` — signals (~2390 tok)
+- `useConversation.ts` — How often the chat asks again while a model in use holds the memory a load needs. (~3383 tok)
 - `useLearning.ts` — Exports LEARNING_REFRESH_OPEN_MS, LEARNING_REFRESH_CLOSED_MS, useLearning, useStartLearning + 3 more (~630 tok)
 - `useLocalModels.ts` — Exports LOCAL_MODELS_REFRESH_MS, useLocalModels, useUnloadLocalModel (~321 tok)
 - `useMinScore.ts` — The "Scor minim" chosen for a search, shared by its fragments filter and by the (~222 tok)
@@ -1888,17 +1901,17 @@
 - `compact_docker_disk.bat` (~57 tok)
 - `evaluate_lbd.py` — The links' literature-based discovery and its ranker, measured on the published graph (plan 6.2, (~10710 tok)
 - `evaluate_retrieval.py` — Measure retrieval quality and latency of ai/search.rank() against the (~4354 tok)
-- `extract_pdf_markdown.py` — Options: observe, body_size (~16629 tok)
+- `extract_pdf_markdown.py` — Options: observe, body_size (~15017 tok)
 - `fix_markdown_headings.py` — fix_headings, main (~1489 tok)
-- `herb_index_requests.py` — Stream one indexing request per batch and emit aggregate telemetry without source content. (~4885 tok)
-- `herb_product_safety_extension.py` — Bilingual product safety by the local generation model, one product per request, then one (~7764 tok)
-- `herb_product_safety_index.py` — The safety lists of the products: the bilingual extension, from the model's own knowledge of each pr (~1406 tok)
+- `herb_index_requests.py` — Stream one indexing request per batch and emit aggregate telemetry without source content. (~3843 tok)
+- `herb_product_safety_extension.py` — Bilingual product safety by the local generation model, one product per request, then one (~6094 tok)
+- `herb_product_safety_index.py` — The safety lists of the products: the bilingual extension, from the model's own knowledge of each pr (~1336 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
-- `ingest_sources.py` — IngestionStopped: write_atomic, read_json, looks_scanned, stop + 2 more (~17018 tok)
+- `ingest_sources.py` — IngestionStopped: write_atomic, read_json, looks_scanned, stop + 2 more (~16899 tok)
 - `kge_worker.py` — The KGE trainer of the links (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter. (~2634 tok)
 - `knowledge_cloud.py` — The requests of the levels that ask a cloud model (the substances and the microbes): the client of D (~2843 tok)
 - `knowledge_dossiers_build.py` — The dossiers level of the multilevel knowledge: the dossiers of conditions, products and free (~9618 tok)
-- `knowledge_dreams_build.py` — The dreams level of the multilevel knowledge: the dream loop (plans (~16041 tok)
+- `knowledge_dreams_build.py` — The dreams level of the multilevel knowledge: the dream loop (plans (~16088 tok)
 - `knowledge_dreams_flow.py` — The loop of the dreams (Flow): seeds drawn in batches, dreamed and structured in parallel slots, (~10399 tok)
 - `knowledge_formula.py` — The learning's formula job: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~4372 tok)
 - `knowledge_index_build.py` — The index level of the learning: the index itself (plan 2026-11-30, section 3). (~2376 tok)
@@ -1912,23 +1925,23 @@
 - `knowledge_level_three.py` — Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with (~9280 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
-- `knowledge_links_build.py` — The links level of the multilevel knowledge: hypotheses, connections and research gaps, deduced (~19143 tok)
+- `knowledge_links_build.py` — The links level of the multilevel knowledge: hypotheses, connections and research gaps, deduced (~19033 tok)
 - `knowledge_links_carry.py` — What a run of the links level keeps of the published links (plan 2026-12-12, C4): the items (~1716 tok)
 - `knowledge_microbes_build.py` — The microbes level of the learning: the microorganisms each bioactive substance acts against (~8146 tok)
-- `knowledge_model.py` — The local model the learning levels ask (KnowledgeModel): strict-JSON requests to vLLM or Ollama (~3798 tok)
+- `knowledge_model.py` — The local model the learning levels ask (KnowledgeModel): strict-JSON requests to vLLM and the (~3268 tok)
 - `knowledge_property_vocabulary.py` — The candidates for the reviewed property vocabulary of the facts (plan 2026-12-10, D5); (~1016 tok)
 - `knowledge_pubchem.py` — The microbes level's PubChem phase (plan 2026-12-19-l9-din-pubchem.md), run by `knowledge_microbes_b (~3722 tok)
-- `knowledge_rankings_build.py` — The rankings level of the learning: the positive herb rankings and the condition scores (plan (~2784 tok)
-- `knowledge_safety_build.py` — The safety lists level of the learning: the product safety lists and, on request, the warnings (~2705 tok)
+- `knowledge_rankings_build.py` — The rankings level of the learning: the positive herb rankings and the condition scores (plan (~2588 tok)
+- `knowledge_safety_build.py` — The safety lists level of the learning: the product safety lists and, on request, the warnings (~2572 tok)
 - `knowledge_signals.py` — The stop and retry signals of the learning levels' builds (scripts.build_knowledge and the (~1059 tok)
 - `knowledge_studies.py` — The studies of a build's hypotheses (plan 2026-12-26-studii-stiintifice-in-ipoteze), for the (~1224 tok)
 - `knowledge_substances_build.py` — The substances level of the learning: the bioactive substances of the catalog products (plan (~3946 tok)
 - `knowledge_term_catalog.py` — The candidates for the reviewed catalog names of the facts' unlinked terms (plan 2026-12-15, (~1455 tok)
 - `knowledge_themes_build.py` — The themes level of the multilevel knowledge: the themes of the published condition dossiers, (~9629 tok)
 - `list_reference_species.py` — Read only: the reference species the rankings attribute each shared Romanian product name to. (~336 tok)
-- `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, llama.cpp, the host Ollama and the knowledge build. (~34986 tok)
-- `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4958 tok)
+- `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~719 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, llama.cpp and the knowledge build. (~32357 tok)
+- `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4600 tok)
 - `load_duke.py` — Loads Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0, Ag Data Commons) into the ta (~1688 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
@@ -1937,7 +1950,7 @@
 - `pdf_headings.py` — Give the headings of vision-transcribed pages the same levels across the whole book. (~2592 tok)
 - `pdf_layer_check.py` — Decide whether a scanned page's embedded text layer can stand for the page's text. (~1285 tok)
 - `pdf_paddle_worker.py` — PaddleOCR worker process for extract_pdf_markdown.py and merge_book_pdfs.py; run it with the (~2319 tok)
-- `pdf_paddle.py` — Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU). (~2419 tok)
+- `pdf_paddle.py` — Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU). (~3130 tok)
 - `pdf_split.py` — Cut a scanned two-page spread at its gutter, without rasterizing the PDF content. (~1286 tok)
 - `pdf_vision.py` — Transcribe a scanned page image to Markdown with a local vision model served by Ollama. (~2197 tok)
 - `positive_herb_ranking.py` — Explicit, resumable positive-ranking stages used by the existing index CLI. (~6270 tok)
@@ -1948,6 +1961,7 @@
 - `setup_gpu_clock.bat` (~593 tok)
 - `translate_english_paragraphs.py` — Translator: digits_kept, english_paragraph, split_document, send + 1 more (~5504 tok)
 - `translate_markdown.py` — from: translate_markdown, flush (~21734 tok)
+- `translate_ro_to_en.py` — from: translate_markdown, flush (~23065 tok)
 - `vllm_supervisor.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~3277 tok)
 
 ## src/tests/integration/
@@ -1958,7 +1972,7 @@
 - `test_herb_database.py` — Rebuild and upgrade isolated PostgreSQL databases using only packaged SQL. (~6965 tok)
 - `test_herbs_index.py` — Atomic derived associations on an isolated PostgreSQL fixture. (~8606 tok)
 - `test_index_integrity.py` — Failure injection and actual PostgreSQL advisory-lock semantics. (~3935 tok)
-- `test_report_metrics_database.py` — Real metrics transactions against disposable PostgreSQL only. (~1939 tok)
+- `test_report_metrics_database.py` — Real metrics transactions against disposable PostgreSQL only. (~1947 tok)
 - `test_search.py` — Tests for the combined fragment score (backend.ai.search): the (~11696 tok)
 
 ## src/tests/support/
@@ -1968,21 +1982,22 @@
 
 ## src/tests/unit/ai/
 
-- `test_build_hybrid_index.py` — FakeClock: make_chunk, embed, fake_embed, test_normalize_text_preserves_composed_romanian_diacritics (~17714 tok)
-- `test_client_providers.py` — Tests for the configurable AI provider (REPORT_GENERATION_MODEL_TYPE): selection, payloads, parsing, (~5514 tok)
-- `test_condition_ai.py` — Tests for the AI identification of a condition the dictionary does not know (~5629 tok)
+- `test_build_hybrid_index.py` — FakeClock: make_chunk, embed, fake_embed, test_normalize_text_preserves_composed_romanian_diacritics (~18143 tok)
+- `test_client_providers.py` — Tests for the configurable AI provider (REPORT_GENERATION_MODEL_TYPE): selection, payloads, parsing, (~4464 tok)
+- `test_condition_ai.py` — Tests for the AI identification of a condition the dictionary does not know (~5668 tok)
 - `test_condition_repository.py` — Catalog cache isolation, semantic hashing and structured failure handling. (~1018 tok)
 - `test_document_spelling.py` — DocumentSpellingTests: setUp, write, clean, rows + 12 more (~4435 tok)
 - `test_herb_inflections.py` — Regression examples for Romanian plant names across lookup and routing. (~2003 tok)
 - `test_herb_ranking.py` — test_display_preserves_names_and_restores_known_accents, test_bundled_dictionary_restores_inflected_ (~890 tok)
-- `test_message_classification.py` — Strict intent contract and local Ollama wiring; no external traffic. (~5471 tok)
+- `test_message_classification.py` — Strict intent contract and local llama.cpp wiring; no external traffic. (~5560 tok)
 - `test_report_validation.py` — report, test_invalid_recommendation_is_removed_whole, test_missing_invalid_and_extra_sections, test_ (~1323 tok)
 - `test_search.py` — Tests for the combined fragment score (backend.ai.search): the (~2349 tok)
 
 ## src/tests/unit/core/
 
 - `test_remedy_routing.py` — Regression for remedy clarification with the real conversation service, no HTTP. (~1291 tok)
-- `test_settings.py` — Runtime configuration isolation, positivity and budget relationships. (~2140 tok)
+- `test_report_metrics.py` — Publication measurements use real session commits and a controlled clock. (~2508 tok)
+- `test_settings.py` — Runtime configuration isolation, positivity and budget relationships. (~2143 tok)
 
 ## src/tests/unit/reporting/
 
@@ -1991,11 +2006,11 @@
 ## src/tests/unit/scripts/
 
 - `test_extract_pdf_markdown.py` — ExtractMarkdownTests: setUp, make_pdf, test_rotated_text_preserves_rows_at_one_to_thirty_degrees, te (~2298 tok)
-- `test_host_agent_relay.py` — The orchestrator's relay to the LLM host agent, both real HTTP servers on loopback ports: the (~2218 tok)
+- `test_host_agent_relay.py` — The orchestrator's relay to the LLM host agent, both real HTTP servers on loopback ports: the (~2441 tok)
 
 ## src/tests/unit/web/
 
-- `test_message_routing.py` — Intent routing, cancellation and email claims with isolated HTTP dependencies. (~8928 tok)
-- `test_report_metrics.py` — HTTP model binding, strict score validation and receipt idempotency. (~1677 tok)
+- `test_message_routing.py` — Intent routing, cancellation and email claims with isolated HTTP dependencies. (~8929 tok)
+- `test_report_metrics.py` — HTTP model binding, strict score validation and receipt idempotency. (~1702 tok)
 - `test_sessions_owner.py` — HTTP races, owner revocation and streaming limits, using synthetic dependencies. (~10096 tok)
 - `test_web.py` — Smoke tests for the local web application; no live xAI requests. (~30718 tok)

@@ -1,5 +1,5 @@
 """The orchestrator's relay to the LLM host agent, both real HTTP servers on loopback ports: the
-agent's actions are mocks, so no Docker, GPU, Ollama or build is touched."""
+agent's actions are mocks, so no Docker, GPU, llama-server or build is touched."""
 
 import http.client
 import json

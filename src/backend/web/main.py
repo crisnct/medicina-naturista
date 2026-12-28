@@ -85,13 +85,12 @@ from backend.ai.message_classification import MessageClassifier
 from backend.ai.microbe_details import microbe_details
 from backend.ai.microbe_formula import microbe_formula
 from backend.ai.model_runtime import VllmRuntime
-from backend.ai.ollama_loading import loads_through_agent, use_loader
 from backend.ai.pair_evidence_page import pair_articles
-from backend.ai.providers import default_max_output_tokens
 from backend.ai.report_validation import ValidationWarning
 from backend.ai.retrieval import Retriever
 from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
+from backend.ai.server_loading import loads_through_agent, use_loader
 from backend.ai.study_validation import StudyValidator
 from backend.ai.substance_details import substance_details
 from backend.ai.substance_microbe_view import (
@@ -160,6 +159,7 @@ from backend.core.report_models import (
     MIN_REPORT_INPUT_TOKENS,
     REPORT_MODELS,
     REPORT_THINKING_CONTEXT_DIVISOR,
+    catalog_output_tokens,
     default_batch_workers,
     parallel_context_tokens,
     request_context_tokens,
@@ -309,7 +309,7 @@ class MessageRequest(BaseModel):
 # One model of the window of loaded local models: its runtime and the id the window shows. The id
 # pattern is the agent's own model-name rule; a vLLM id must also be a known service.
 class LocalModelUnloadRequest(BaseModel):
-    runtime: Literal["ollama", "vllm", "colibri", "llamacpp"]
+    runtime: Literal["vllm", "colibri", "llamacpp"]
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
@@ -970,22 +970,15 @@ def post_message(payload: MessageRequest, request: Request):
     )
 
 
-# The identification's own request releases the classifier (keep_alive 0); when it never reaches
-# the model, the release is asked here, so the classification's keep-alive does not hold it.
 @router.post("/api/condition")
 def post_condition(request: Request):
     _require_chat_open(request)
-    with classifier_model.request_scope(ask_before_load=False) as scope:
-        result = _conversation(_deps(request)).condition(_consented(request), _revision(request))
-    if not scope.used:
-        classifier_model.release()
-    return result
+    return _conversation(_deps(request)).condition(_consented(request), _revision(request))
 
 
-# A classification that needs the local classifier while Ollama does not hold it answers
+# A classification that needs the local classifier while its server does not run answers
 # loadClassifierModel instead, so the chat can say why the message waits; after the chat's own load
-# (X-Classifier-Model-Loaded) it goes on whatever the load did. The model leaves Ollama after the
-# message's last call: here, when no condition identification follows.
+# (X-Classifier-Model-Loaded) it goes on whatever the load did.
 @router.post("/api/classify")
 def post_classify(request: Request):
     _require_chat_open(request)
@@ -993,21 +986,17 @@ def post_classify(request: Request):
     if revision is None:
         raise ApplicationError("REVISION_REQUIRED", tr("errors.message_revision_required"), 422)
     ask = request.headers.get("x-classifier-model-loaded") != "1"
-    with classifier_model.request_scope(ask_before_load=ask) as scope:
-        result = _conversation(_deps(request)).classify(_consented(request), revision)
-    if scope.used and not result.get("identifyCondition"):
-        classifier_model.release()
-    return result
+    with classifier_model.request_scope(ask_before_load=ask):
+        return _conversation(_deps(request)).classify(_consented(request), revision)
 
 
-# Before a condition identification, and when a classification asked for it: whether Ollama holds
-# the classifier model. Without the host agent (native runs) Ollama loads it on the request itself.
-# `busy`: its load would push a model in use out of VRAM (a running report's, vllm-embed,
-# vllm-translate), so the chat waits.
+# Before a condition identification, and when a classification asked for it: whether the
+# classifier's server runs. Without the host agent (native runs) it is the operator's.
+# `busy`: its start would take the memory a running llama.cpp report uses, so the chat waits.
 @router.get("/api/classifier-model")
 def get_classifier_model(request: Request):
     loaded = classifier_model.loaded() if loads_through_agent() else True
-    return {"loaded": loaded, "busy": not loaded and _load_busy(request, on_cpu=False)}
+    return {"loaded": loaded, "busy": not loaded and _load_busy(request)}
 
 
 @router.post("/api/classifier-model/load")
@@ -1016,25 +1005,20 @@ def post_classifier_model_load(request: Request):
     return {"loaded": result == "loaded", "busy": result == "busy"}
 
 
-# The chat asks before a semantic search, so the user sees why the first question after an Ollama
-# restart waits. Without the real index (tests, a fake retriever) there is no model to load. An
-# Ollama that does not answer holds no model; the load below starts it when it can.
-# `busy`: its load would push a model in use out of RAM (a running report's), so the chat waits.
+# The chat asks before a semantic search, so the user sees why the first question after a restart
+# of the embedding server waits. Without the real index (tests, a fake retriever) there is no model
+# to load. A server that does not answer holds no model; the load below starts it when it can.
+# `busy`: its start would take the memory a running llama.cpp report uses, so the chat waits.
 @router.get("/api/embedding-model")
 def get_embedding_model(request: Request):
     if not isinstance(_deps(request).retriever, Retriever):
         return {"loaded": True, "busy": False}
-    try:
-        loaded = published_query_model().is_loaded()
-    except ApplicationError as exc:
-        if exc.code != "SEMANTIC_MODEL_UNAVAILABLE" or _deps(request).model_runtime is None:
-            raise
-        loaded = False
-    return {"loaded": loaded, "busy": not loaded and _load_busy(request, on_cpu=True)}
+    loaded = published_query_model().is_loaded()
+    return {"loaded": loaded, "busy": not loaded and _load_busy(request)}
 
 
-# The load goes through the host agent when the app has an orchestrator (backend.ai.ollama_loading):
-# Colibri's model leaves first, a stopped Ollama is started, and the models in RAM leave.
+# The start goes through the host agent when the app has an orchestrator
+# (backend.ai.server_loading); a running Colibri report keeps the memory, so nothing starts.
 @router.post("/api/embedding-model/load")
 def post_embedding_model_load(request: Request):
     if isinstance(_deps(request).retriever, Retriever):
@@ -1045,9 +1029,9 @@ def post_embedding_model_load(request: Request):
     return {"loaded": True, "busy": False}
 
 
-def _load_busy(request: Request, *, on_cpu: bool) -> bool:
+def _load_busy(request: Request) -> bool:
     runtime = _deps(request).model_runtime
-    return isinstance(runtime, VllmRuntime) and runtime.load_busy(on_cpu)
+    return isinstance(runtime, VllmRuntime) and runtime.load_busy()
 
 
 # The chat's window of loaded local models, for every visitor; the host's GPU temperature, RAM and
@@ -1777,7 +1761,7 @@ def _check_report_limits(
             tr("errors.thinking_tokens_too_large", limit=thinking_limit),
             422,
         )
-    output = max_output_tokens or default_max_output_tokens(settings, model)
+    output = max_output_tokens or catalog_output_tokens(model)
     room = context - output - (thinking_tokens or 0)
     if room < MIN_REPORT_INPUT_TOKENS:
         raise ApplicationError(
@@ -1853,9 +1837,7 @@ def report_models(request: Request):
                 or REPORT_MODELS[model].batch_workers is not None
             },
         }
-        response["maxOutputTokens"] = {
-            model: default_max_output_tokens(settings, model) for model in configured
-        }
+        response["maxOutputTokens"] = {model: catalog_output_tokens(model) for model in configured}
         # The configured thinking budget ("thinking" in REPORT_GENERATION_BATCH_MAX_TOKENS_BY_MODEL).
         response["thinkingTokens"] = {
             model: settings.report_generation_thinking_tokens[model] for model in configured
@@ -2472,12 +2454,9 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     ingestion=ingestion,
                 )
                 application.state.dependencies = runtime
-                # Every local Ollama model the app uses is then loaded by the host agent.
+                # The app's small llama-servers are then started by the host agent.
                 if isinstance(runtime.model_runtime, VllmRuntime):
-                    use_loader(
-                        runtime.model_runtime.load_ollama_model,
-                        runtime.model_runtime.release_ollama_model,
-                    )
+                    use_loader(runtime.model_runtime.load_server)
                 application.root_path = cfg.public_root_path
                 application.mount(
                     "/",

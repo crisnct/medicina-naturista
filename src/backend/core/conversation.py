@@ -274,7 +274,7 @@ def document_count_for_categories(category_ids: set[str], retriever) -> int:
 
 
 # Whether the message goes to the condition AI: the conditions signal is on, a
-# dictionary names no condition in any segment. Ollama is the only AI provider.
+# dictionary names no condition in any segment. The local classifier is the only AI provider.
 def needs_condition_ai(health_problem: str, signals: SearchSignals) -> bool:
     return bool(signals.conditions and not resolve_query(health_problem).conditions)
 

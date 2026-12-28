@@ -8746,3 +8746,689 @@ description: chronological action log per session, consolidated weekly
 | 08:52 | Edited src/scripts/clean_documents.py | modified finditer() | ~146 |
 <!-- session:NWU2MDljOGMtZjYzZS00MTVkLWJhM2EtMTQzYjViMjBjMmYw -->
 | 2026-12-27T06:54:40.655Z | Fixed ingestion failures: phone rule split numbers and removed page refs (label now must be beside the number); oversized OCR page renders at lower DPI | src/scripts/clean_documents.py,src/scripts/extract_pdf_markdown.py,.wolf/buglog.json | 6 failed sources clean, page 4 renders, ruff+mypy OK; tests not run |
+| 22:32 | Session end: 9 writes across 2 files (clean_documents.py, extract_pdf_markdown.py) | 3 reads | ~15588 tok |
+| 22:32 | Session end: 10 writes across 4 files (SourcesForm.tsx, ingestion.py, main.py, ingestion_control.py) | 0 reads | ~612 tok |
+| 22:32 | Session end: 165 writes across 37 files (study_cache.py, study_validation.py, contracts.py, hypothesis_studies.py, pyproject.toml) | 22 reads | ~71324 tok |
+
+## Session: 2026-12-28 08:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:14 | Created aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | — | ~4490 |
+| 08:16 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→2 lines | ~62 |
+| 08:16 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→2 lines | ~45 |
+| 08:16 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~27 |
+| 08:16 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~39 |
+| 08:27 | Created aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | — | ~4067 |
+<!-- session:NDFhZjA0YjYtYTJkYy00YWZiLThkMTYtMDZmMjYwMzY5ZTdl -->
+| 2026-12-28T06:27:05.801Z | Plan rewritten: Ollama removed completely, classifier, rankings and embedder move to llama.cpp, Qwen4 35B-A3B for reports; disk freed first by hard links | aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | plan only, nothing implemented or deleted |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→4 lines | ~68 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→4 lines | ~56 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~55 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~9 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~11 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~41 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | — | ~0 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 4→8 lines | ~186 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~17 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~64 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→3 lines | ~67 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→3 lines | ~60 |
+| 08:29 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~13 |
+| 08:30 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | modified 6() | ~96 |
+| 08:30 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~34 |
+| 08:30 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~56 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→2 lines | ~52 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 14→19 lines | ~258 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→3 lines | ~74 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 1→2 lines | ~31 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 256() → copie() | ~63 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | "D:\llama.cpp\models\" → "C:\llama.cpp\" | ~10 |
+| 08:40 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→2 lines | ~61 |
+| 08:41 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 2→1 lines | ~28 |
+| 08:44 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | 19→14 lines | ~224 |
+| 08:44 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~14 |
+| 08:44 | Edited aiPlans/2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md | inline fix | ~21 |
+
+## Session: 2026-12-28 08:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:50 | Created aiWork/ollama-removal/ref.py | — | ~1984 |
+| 08:50 | Created aiWork/ollama-removal/messages.py | — | ~857 |
+| 09:03 | Edited aiWork/ollama-removal/ref.py | 2→2 lines | ~33 |
+| 09:03 | Edited aiWork/ollama-removal/ref.py | 2→2 lines | ~27 |
+| 09:04 | Created aiWork/ollama-removal/f1.py | — | ~2429 |
+| 09:04 | Edited aiWork/ollama-removal/f1.py | modified in() | ~38 |
+| 09:05 | Created aiWork/ollama-removal/report.py | — | ~923 |
+| 09:05 | Edited aiWork/ollama-removal/f1.py | expanded (+8 lines) | ~133 |
+<!-- session:NzUxZjVjNTQtYjE0My00NThlLWFiNjEtMDk4ZWM5NThiNTg5 -->
+| 2026-12-28T07:13:23.127Z | Ollama removal F0: copied 3 model blobs to C:\llama.cpp (SHA OK), removed five ollama- report names from .env, saving Ollama reference answers and F1 probe scripts in aiWork/ollama-removal | .env, aiWork/ollama-removal | embed reference saved; classifier, conditions, rankings still running |
+| 09:19 | Edited aiWork/ollama-removal/ref.py | 10 → 3 | ~11 |
+| 09:19 | Edited aiWork/ollama-removal/f1.py | inline fix | ~26 |
+| 09:19 | Edited aiWork/ollama-removal/f1.py | added 1 condition(s) | ~139 |
+| 09:20 | Edited aiWork/ollama-removal/f1.py | 5→5 lines | ~88 |
+| 09:20 | Session end: 33 writes across 1 files (2026-12-28-eliminare-modele-ollama-si-qwen4-35b-a3b.md) | 1 reads | ~11139 tok |
+| 09:23 | Edited aiWork/ollama-removal/f1.py | 2→4 lines | ~96 |
+| 09:23 | Edited aiWork/ollama-removal/report.py | inline fix | ~22 |
+| 09:31 | Created aiWork/ollama-removal/speed.py | — | ~581 |
+| 09:38 | Edited aiWork/ollama-removal/speed.py | modified in() | ~171 |
+| 09:46 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:46 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:46 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~38 |
+| 09:46 | Edited src/backend/resources/texts.ro.toml | inline fix | ~16 |
+| 09:46 | Edited src/backend/resources/texts.ro.toml | 3→2 lines | ~36 |
+| 09:46 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:46 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:46 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:46 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~36 |
+| 09:46 | Edited src/backend/resources/texts.en.toml | inline fix | ~18 |
+| 09:46 | Edited src/backend/resources/texts.en.toml | 3→2 lines | ~37 |
+| 09:46 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:46 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:46 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:46 | Edited src/backend/core/text_contract.py | 2→3 lines | ~28 |
+| 09:46 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:46 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:46 | Edited src/frontend/api/types.ts | 4→3 lines | ~63 |
+| 09:46 | Edited src/frontend/api/types.ts | 2→3 lines | ~58 |
+| 09:46 | Edited src/frontend/api/types.ts | inline fix | ~28 |
+| 09:46 | Edited src/frontend/api/types.ts | inline fix | ~30 |
+| 09:46 | Edited src/frontend/api/types.ts | 2→2 lines | ~37 |
+| 09:46 | Edited src/frontend/api/client.ts | inline fix | ~26 |
+| 09:46 | Edited src/frontend/api/client.ts | 2→2 lines | ~53 |
+| 09:46 | Edited src/frontend/api/client.ts | "ollama-gemma4:12b" → "vllm-qwen3.5:4b" | ~11 |
+| 09:46 | Edited src/frontend/components/GeneratePanel.tsx | — | ~0 |
+| 09:46 | Edited src/frontend/components/GeneratePanel.tsx | "ollama-gemma4:12b" → "vllm-qwen3.5:4b" | ~11 |
+| 09:46 | Edited src/frontend/components/GeneratePanel.tsx | "ollama-gemma4:12b" → "vllm-qwen3.5:4b" | ~18 |
+| 09:46 | Edited src/frontend/components/LocalModelsList.tsx | 4→3 lines | ~28 |
+| 09:47 | Edited src/frontend/components/LocalModelsList.tsx | CSS: rankings | ~35 |
+| 09:47 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~32 |
+| 09:47 | Edited src/frontend/hooks/useConversation.ts | inline fix | ~15 |
+| 09:47 | Created src/backend/core/llama_servers.py | — | ~288 |
+| 09:47 | Edited src/backend/core/report_models.py | reduced (-6 lines) | ~13 |
+| 09:47 | Edited src/backend/core/report_models.py | server() → REPORT_GENERATION_MODELS() | ~85 |
+| 09:47 | Edited src/backend/core/report_models.py | 3→2 lines | ~43 |
+| 09:47 | Edited src/backend/core/report_models.py | 4→2 lines | ~42 |
+| 09:47 | Edited src/backend/core/report_models.py | 4→2 lines | ~18 |
+| 09:47 | Edited src/backend/core/report_models.py | removed 37 lines | ~11 |
+| 09:47 | Edited src/frontend/components/GeneratePanel.test.tsx | "ollama-gemma4:12b" → "vllm-qwen3.5:4b" | ~23 |
+| 09:47 | Edited src/frontend/components/GeneratePanel.test.tsx | 7→7 lines | ~108 |
+| 09:47 | Edited src/frontend/components/GeneratePanel.test.tsx | inline fix | ~25 |
+| 09:47 | Edited src/frontend/components/GeneratePanel.test.tsx | inline fix | ~25 |
+| 09:47 | Edited src/frontend/hooks/useConversation.test.tsx | CSS: 5, 5, 5 | ~32 |
+| 09:47 | Edited src/frontend/App.test.tsx | "ollama-gemma4:12b" → "vllm-qwen3.5:4b" | ~15 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified processes() | ~220 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | reduced (-9 lines) | ~36 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | expanded (+33 lines) | ~394 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | 10→10 lines | ~173 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified process_memory_gb() | ~79 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | added 1 condition(s) | ~46 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified _served_alias() | ~172 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified llamacpp_port() | ~285 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | 3→5 lines | ~97 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | 3→4 lines | ~54 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | added 1 condition(s) | ~1640 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified _llamacpp_ports() | ~274 |
+| 09:47 | Edited src/backend/core/report_models.py | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~9 |
+| 09:47 | Edited src/backend/resources/texts.ro.toml | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~15 |
+| 09:47 | Edited src/backend/resources/texts.en.toml | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~15 |
+| 09:47 | Edited src/backend/core/text_contract.py | "interface.model_llamacpp_" → "interface.model_llamacpp_" | ~14 |
+| 09:48 | Edited src/frontend/api/types.ts | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~7 |
+| 09:48 | Edited src/frontend/components/GeneratePanel.tsx | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~20 |
+| 09:48 | Edited src/backend/core/report_models.py | 14→16 lines | ~224 |
+| 09:48 | Edited src/backend/ai/hypothesis_studies.py | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~22 |
+| 09:48 | Edited src/backend/config.py | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~21 |
+| 09:48 | Edited src/backend/config.py | inline fix | ~24 |
+| 09:48 | Edited src/backend/config.py | modified know() | ~147 |
+| 09:48 | Edited src/backend/config.py | 5→5 lines | ~102 |
+| 09:48 | Edited src/backend/config.py | 2→1 lines | ~15 |
+| 09:48 | Edited src/backend/config.py | reduced (-6 lines) | ~46 |
+| 09:48 | Created src/backend/core/llama_servers.py | — | ~288 |
+| 09:48 | Edited src/backend/config.py | added 1 import(s) | ~35 |
+| 09:48 | Edited src/backend/config.py | removed 44 lines | ~5 |
+| 09:48 | Edited src/backend/config.py | 2→2 lines | ~43 |
+| 09:48 | Edited src/backend/config.py | modified _knowledge_model() | ~272 |
+| 09:48 | Edited src/backend/config.py | modified _safety_level_model() | ~294 |
+| 09:48 | Edited src/backend/config.py | inline fix | ~23 |
+| 09:48 | Edited src/backend/config.py | — | ~0 |
+| 09:48 | Edited src/backend/config.py | — | ~0 |
+| 09:48 | Edited src/backend/config.py | 6→9 lines | ~124 |
+| 09:48 | Edited src/backend/config.py | _rankings_model() → _llama_model() | ~105 |
+| 09:49 | Edited src/backend/config.py | — | ~0 |
+| 09:49 | Edited src/backend/config.py | — | ~0 |
+| 09:49 | Edited src/backend/config.py | — | ~0 |
+| 09:49 | Edited src/backend/config.py | removed 4 lines | ~8 |
+| 09:49 | Edited src/backend/config.py | reduced (-9 lines) | ~64 |
+| 09:49 | Edited src/backend/config.py | 2→2 lines | ~12 |
+| 09:49 | Edited src/backend/config.py | "herb_association_ai_base " → "herb_association_ai_base " | ~26 |
+| 09:49 | Edited src/backend/config.py | "knowledge_{level}_model m" → "knowledge_{level}_model m" | ~26 |
+| 09:49 | Edited src/backend/config.py | — | ~0 |
+| 09:49 | Edited src/backend/config.py | — | ~0 |
+| 09:49 | Edited src/backend/config.py | — | ~0 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | reduced (-8 lines) | ~47 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | expanded (+10 lines) | ~282 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | 5→4 lines | ~16 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | 5→4 lines | ~64 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | modified llamacpp_port() | ~240 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | 3→1 lines | ~28 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~11 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~17 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | removed 160 lines | ~205 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | modified _request_object() | ~340 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | removed 7 lines | ~15 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | expanded (+6 lines) | ~329 |
+| 09:49 | Edited src/backend/ai/providers.py | 5→4 lines | ~36 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | 3→1 lines | ~27 |
+| 09:49 | Edited src/backend/ai/providers.py | removed 14 lines | ~24 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | 9→4 lines | ~107 |
+| 09:49 | Edited src/backend/ai/providers.py | reduced (-10 lines) | ~50 |
+| 09:49 | Edited src/scripts/llm_host_agent.py | 6→5 lines | ~42 |
+| 09:49 | Edited src/backend/ai/providers.py | removed 15 lines | ~6 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | 8→7 lines | ~140 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | 8→5 lines | ~118 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | reduced (-6 lines) | ~19 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | 3→3 lines | ~42 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | inline fix | ~25 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | modified _stop_host_server() | ~327 |
+| 09:49 | Edited src/scripts/llm_orchestrator.py | 2→1 lines | ~8 |
+| 09:49 | Edited src/backend/ai/providers.py | inline fix | ~17 |
+| 09:49 | Edited src/tests/unit/scripts/test_host_agent_relay.py | "s actions are mocks, so n" → "s actions are mocks, so n" | ~24 |
+| 09:49 | Edited src/backend/ai/providers.py | 2→2 lines | ~22 |
+| 09:49 | Edited src/backend/ai/providers.py | reduced (-32 lines) | ~162 |
+| 09:49 | Edited src/scripts/ingest_sources.py | 2→2 lines | ~40 |
+| 09:49 | Edited src/scripts/ingest_sources.py | removed 7 lines | ~27 |
+| 09:49 | Edited src/scripts/llm_host_agent_startup.ps1 | 2→2 lines | ~29 |
+| 09:50 | Edited src/backend/ai/client.py | removed 166 lines | ~12 |
+| 09:50 | Edited src/backend/ai/client.py | modified _send() | ~186 |
+| 09:50 | Edited src/backend/ai/client.py | 3→1 lines | ~11 |
+| 09:50 | Edited src/backend/ai/client.py | — | ~0 |
+| 09:50 | Edited src/backend/ai/client.py | 5→1 lines | ~16 |
+| 09:50 | Edited src/backend/ai/client.py | "ollama" → "vllm" | ~17 |
+| 09:50 | Edited src/backend/ai/client.py | reduced (-8 lines) | ~43 |
+| 09:50 | Edited src/backend/ai/client.py | — | ~0 |
+| 09:50 | Edited src/backend/ai/client.py | — | ~0 |
+| 09:50 | Edited src/backend/ai/client.py | 3→2 lines | ~32 |
+| 09:50 | Edited src/backend/ai/client.py | added 1 import(s) | ~32 |
+| 09:52 | Created src/backend/ai/server_loading.py | — | ~970 |
+| 09:52 | Created src/backend/ai/classifier_model.py | — | ~692 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | modified _provider() | ~209 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | inline fix | ~25 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | "condition_ai_items_discar" → "condition_ai_items_discar" | ~20 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | inline fix | ~21 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | 8→12 lines | ~119 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | 3→3 lines | ~68 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | 10→7 lines | ~127 |
+| 09:52 | Edited src/backend/ai/message_classification.py | 11→7 lines | ~103 |
+| 09:52 | Edited src/backend/ai/message_classification.py | removed 3 lines | ~11 |
+| 09:52 | Edited src/backend/ai/message_classification.py | 10→6 lines | ~82 |
+| 09:52 | Edited src/backend/ai/message_classification.py | added 1 import(s) | ~33 |
+| 09:52 | Edited src/backend/ai/message_classification.py | "Small, validated intent d" → "Small, validated intent d" | ~22 |
+| 09:52 | Edited src/backend/ai/message_classification.py | "classification_failed pro" → "classification_failed pro" | ~26 |
+| 09:52 | Edited src/backend/ai/condition_ai.py | "condition_ai_unexpected_e" → "condition_ai_unexpected_e" | ~23 |
+| 09:52 | Edited src/backend/web/main.py | 3→3 lines | ~62 |
+| 09:52 | Edited src/backend/web/main.py | 4→4 lines | ~100 |
+| 09:52 | Edited src/backend/web/main.py | modified get_classifier_model() | ~143 |
+| 09:52 | Edited src/backend/web/main.py | 4→4 lines | ~111 |
+| 09:52 | Edited src/backend/web/main.py | 5→5 lines | ~69 |
+| 09:52 | Edited src/backend/web/main.py | modified _load_busy() | ~44 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | modified __init__() | ~908 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | OllamaQueryEmbedding() → LlamaServerQueryEmbedding() | ~159 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | — | ~0 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | reduced (-9 lines) | ~61 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | 2→2 lines | ~34 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | inline fix | ~8 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | added 1 import(s) | ~135 |
+| 09:53 | Edited src/backend/ai/embedding_model.py | 3→3 lines | ~77 |
+| 09:53 | Edited src/backend/ai/search.py | inline fix | ~28 |
+| 09:53 | Edited src/backend/ai/search.py | inline fix | ~17 |
+| 09:53 | Edited src/backend/web/main.py | 7→2 lines | ~35 |
+| 09:54 | Edited src/backend/ai/model_runtime.py | added 1 import(s) | ~230 |
+| 09:54 | Edited src/backend/ai/model_runtime.py | 4→6 lines | ~78 |
+| 09:54 | Edited src/backend/ai/model_runtime.py | 3→3 lines | ~73 |
+| 09:54 | Edited src/backend/ai/model_runtime.py | 4→2 lines | ~25 |
+| 09:54 | Edited src/backend/ai/model_runtime.py | modified finish() | ~139 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified load_server() | ~693 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified GPU() | ~65 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified unload_local_model() | ~220 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified in() | ~370 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | 3→3 lines | ~77 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | removed 17 lines | ~6 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | model() → first() | ~88 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified _colibri_serves() | ~24 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | _unload_ollama() → release_server() | ~193 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | 2→2 lines | ~30 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | removed 17 lines | ~4 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | reduced (-12 lines) | ~37 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified _stop_llamacpp() | ~233 |
+| 09:55 | Edited src/backend/ai/model_runtime.py | modified use_host_servers() | ~136 |
+| 09:55 | Edited src/backend/ai/vllm_embed_server.py | 7→4 lines | ~49 |
+| 09:55 | Edited src/backend/web/main.py | modified isinstance() | ~93 |
+| 09:55 | Edited src/backend/web/main.py | inline fix | ~20 |
+| 09:55 | Edited src/backend/web/main.py | — | ~0 |
+| 09:55 | Edited src/backend/web/main.py | inline fix | ~18 |
+| 09:55 | Edited src/backend/web/main.py | default_max_output_tokens() → catalog_output_tokens() | ~29 |
+| 09:55 | Edited src/backend/web/main.py | 1→2 lines | ~16 |
+| 09:55 | Edited src/backend/web/main.py | "ollama" → "vllm" | ~15 |
+| 09:56 | Edited src/backend/core/report_generation.py | 4→2 lines | ~24 |
+| 09:56 | Edited src/backend/core/report_generation.py | 4→2 lines | ~24 |
+| 09:56 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:56 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:56 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:56 | Edited src/backend/core/contracts.py | expanded (+6 lines) | ~85 |
+| 09:56 | Edited src/backend/core/contracts.py | inline fix | ~27 |
+| 09:56 | Edited src/backend/ai/local_models.py | 3→3 lines | ~65 |
+| 09:56 | Edited src/backend/ai/local_models.py | added 1 import(s) | ~83 |
+| 09:56 | Edited src/backend/ai/local_models.py | removed 6 lines | ~3 |
+| 09:56 | Edited src/backend/ai/local_models.py | _tagged() → server_alias() | ~78 |
+| 09:56 | Edited src/backend/ai/local_models.py | 7→5 lines | ~67 |
+| 09:56 | Edited src/backend/ai/local_models.py | removed 41 lines | ~3 |
+| 09:56 | Edited src/backend/ai/local_models.py | modified _colibri() | ~651 |
+| 09:56 | Edited src/backend/ai/effort.py | — | ~0 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | modified model_digest() | ~138 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | 4→2 lines | ~10 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | inline fix | ~13 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | 2→4 lines | ~66 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | 2→2 lines | ~49 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | inline fix | ~29 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | inline fix | ~19 |
+| 09:57 | Edited src/backend/ai/herb_association_classification.py | inline fix | ~24 |
+| 09:57 | Edited src/backend/core/llama_servers.py | 2→5 lines | ~84 |
+| 09:58 | Edited src/backend/ai/knowledge_kge.py | modified s() | ~46 |
+| 09:58 | Edited src/backend/ai/learning_control.py | 2→2 lines | ~42 |
+| 09:58 | Edited src/backend/ai/search.py | 2→2 lines | ~47 |
+| 09:58 | Edited src/backend/ai/search.py | inline fix | ~27 |
+| 09:58 | Edited src/backend/ai/vllm_embed_server.py | 2→2 lines | ~18 |
+| 09:58 | Edited src/backend/ai/vllm_embed_server.py | 3→3 lines | ~38 |
+| 09:58 | Edited src/backend/ai/vllm_embed_server.py | inline fix | ~17 |
+| 09:58 | Edited src/backend/ai/vllm_embed_server.py | 2→2 lines | ~44 |
+| 09:58 | Edited src/backend/core/conversation.py | inline fix | ~27 |
+| 09:58 | Edited src/backend/core/learning.py | 2→2 lines | ~41 |
+| 09:58 | Edited src/backend/core/operation_context.py | inline fix | ~29 |
+| 09:58 | Edited src/backend/core/report_generation.py | 2→2 lines | ~54 |
+| 09:58 | Edited src/backend/core/sessions.py | 2→2 lines | ~41 |
+| 09:58 | Edited src/scripts/herb_product_safety_extension.py | replace() → safety_vllm_choice() | ~67 |
+| 09:58 | Edited src/scripts/herb_product_safety_extension.py | modified prepare() | ~183 |
+| 09:58 | Edited src/scripts/herb_product_safety_extension.py | inline fix | ~12 |
+| 09:58 | Edited src/scripts/herb_product_safety_extension.py | reduced (-17 lines) | ~61 |
+| 09:58 | Edited src/scripts/herb_product_safety_extension.py | — | ~0 |
+| 09:59 | Edited src/scripts/herb_product_safety_extension.py | removed 103 lines | ~248 |
+| 09:59 | Edited src/scripts/herb_product_safety_extension.py | reduced (-8 lines) | ~40 |
+| 09:59 | Edited src/scripts/herb_product_safety_extension.py | 4→2 lines | ~41 |
+| 09:59 | Edited src/scripts/herb_product_safety_extension.py | 8→6 lines | ~42 |
+| 09:59 | Edited src/scripts/herb_product_safety_index.py | reduced (-7 lines) | ~64 |
+| 09:59 | Edited src/scripts/herb_product_safety_index.py | inline fix | ~16 |
+| 09:59 | Edited src/scripts/herb_product_safety_index.py | — | ~0 |
+| 09:59 | Edited src/scripts/knowledge_safety_build.py | 7→3 lines | ~49 |
+| 09:59 | Edited src/scripts/knowledge_safety_build.py | — | ~0 |
+| 09:59 | Edited src/scripts/knowledge_safety_build.py | inline fix | ~10 |
+| 09:59 | Edited src/scripts/herb_index_requests.py | modified release_index_model() | ~425 |
+| 09:59 | Edited src/scripts/herb_index_requests.py | modified complete_json() | ~194 |
+| 09:59 | Edited src/scripts/herb_index_requests.py | inline fix | ~29 |
+| 10:00 | Edited src/scripts/herb_index_requests.py | added 1 import(s) | ~42 |
+| 10:00 | Edited src/scripts/herb_index_requests.py | reduced (-7 lines) | ~26 |
+| 10:00 | Edited src/scripts/herb_index_requests.py | removed 3 lines | ~7 |
+| 10:00 | Edited src/scripts/herb_index_requests.py | 3→2 lines | ~15 |
+| 10:00 | Edited src/scripts/herb_index_requests.py | "ollama_index_batch_failed" → "index_batch_failed provid" | ~24 |
+| 10:02 | Edited src/scripts/knowledge_rankings_build.py | modified host_settings() | ~85 |
+| 10:02 | Edited src/scripts/knowledge_rankings_build.py | — | ~0 |
+| 10:02 | Edited src/scripts/knowledge_rankings_build.py | ensure_ollama() → use_host_servers() | ~46 |
+| 10:02 | Edited src/scripts/knowledge_rankings_build.py | inline fix | ~19 |
+| 10:02 | Edited src/scripts/knowledge_rankings_build.py | 3→1 lines | ~20 |
+| 10:02 | Edited src/scripts/knowledge_rankings_build.py | added 1 import(s) | ~44 |
+| 10:02 | Edited src/scripts/knowledge_dreams_build.py | modified _embedder() | ~96 |
+| 10:02 | Edited src/scripts/knowledge_dreams_build.py | added 2 import(s) | ~48 |
+| 10:02 | Edited src/scripts/knowledge_links_build.py | modified free_gpu_for_kge() | ~248 |
+| 10:02 | Edited src/scripts/knowledge_links_build.py | 2→2 lines | ~26 |
+| 10:02 | Edited src/scripts/knowledge_links_build.py | reduced (-7 lines) | ~37 |
+| 10:02 | Edited src/scripts/knowledge_links_build.py | inline fix | ~34 |
+| 10:03 | Edited src/scripts/knowledge_model.py | — | ~0 |
+| 10:03 | Edited src/scripts/knowledge_model.py | 3→3 lines | ~74 |
+| 10:03 | Edited src/scripts/knowledge_model.py | 6→2 lines | ~30 |
+| 10:03 | Edited src/scripts/knowledge_model.py | modified __init__() | ~129 |
+| 10:03 | Edited src/scripts/knowledge_model.py | 4→3 lines | ~38 |
+| 10:03 | Edited src/scripts/knowledge_model.py | modified ask() | ~43 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | 8→7 lines | ~152 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | vision() → never() | ~64 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | reduced (-18 lines) | ~191 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | 4→2 lines | ~18 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | modified __post_init__() | ~112 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | removed 6 lines | ~19 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | reduced (-9 lines) | ~41 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | modified _prepare_page() | ~65 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~23 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | 5→2 lines | ~41 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | modified finish() | ~69 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | reduced (-15 lines) | ~212 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | modified range() | ~330 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | removed 10 lines | ~4 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | removed 14 lines | ~40 |
+| 10:04 | Edited src/scripts/extract_pdf_markdown.py | reduced (-13 lines) | ~74 |
+| 10:04 | Edited src/scripts/pdf_paddle.py | "încărcate în Ollama sau v" → "încărcate în llama.cpp sa" | ~20 |
+| 10:04 | Edited src/scripts/translate_ro_to_en.py | inline fix | ~32 |
+| 10:04 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~29 |
+| 10:05 | Edited docker-compose.yaml | removed 2 lines | ~6 |
+| 10:05 | Edited docker-compose.yaml | inline fix | ~32 |
+| 10:05 | Edited docker-compose.yaml | 5→2 lines | ~65 |
+| 10:05 | Edited docker-compose.yaml | 1→2 lines | ~55 |
+| 10:05 | Edited docker-compose.yaml | 11434 → 8012 | ~28 |
+| 10:05 | Edited docker-compose.yaml | — | ~0 |
+| 10:05 | Edited docker-compose.yaml | 7→4 lines | ~111 |
+| 10:05 | Edited docker-compose.yaml | inline fix | ~30 |
+| 10:05 | Edited docker-compose.yaml | 3→3 lines | ~65 |
+| 10:05 | Edited docker-compose.yaml | 3→2 lines | ~43 |
+| 10:07 | Edited src/tests/unit/core/test_settings.py | modified object() | ~108 |
+| 10:07 | Edited src/tests/unit/core/test_settings.py | inline fix | ~19 |
+| 10:07 | Edited src/tests/unit/core/test_settings.py | "qwen3.5:4b" → "qwen3.5:9b" | ~22 |
+| 10:07 | Edited src/tests/unit/core/test_report_metrics.py | "gemma4:12b" → "deepseek-flash" | ~11 |
+| 10:07 | Edited src/tests/unit/core/test_report_metrics.py | inline fix | ~26 |
+| 10:07 | Edited src/tests/unit/core/test_report_metrics.py | inline fix | ~4 |
+| 10:07 | Edited src/tests/unit/web/test_report_metrics.py | inline fix | ~4 |
+| 10:07 | Edited src/tests/unit/web/test_report_metrics.py | inline fix | ~9 |
+| 10:07 | Edited src/tests/unit/web/test_report_metrics.py | "gemma4:12b" → "deepseek-flash" | ~27 |
+| 10:07 | Edited src/tests/unit/web/test_report_metrics.py | "qwen3.5:4b" → "deepseek-ai/DeepSeek-V4-F" | ~23 |
+| 10:07 | Edited src/tests/integration/test_report_metrics_database.py | inline fix | ~5 |
+| 10:07 | Edited src/tests/integration/test_report_metrics_database.py | 3→3 lines | ~43 |
+| 10:07 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified patch() | ~208 |
+| 10:07 | Edited src/tests/unit/web/test_message_routing.py | "Ollama unavailable" → "Classifier unavailable" | ~12 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | 3→2 lines | ~11 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | removed 22 lines | ~13 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | 2→2 lines | ~22 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | modified in() | ~57 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | modified test_local_servers_need_no_key() | ~54 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | — | ~0 |
+| 10:07 | Edited src/tests/unit/ai/test_client_providers.py | modified test_local_llamacpp_without_key_is_configured() | ~75 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | test_existing_ollama_configuration_and_bounded_request_are_reused() → test_existing_llamacpp_configuration_and_bounded_request_are_reused() | ~96 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | test_ollama_request_needs_no_hf_token_and_uses_the_existing_endpoint() → test_llamacpp_request_needs_no_hf_token_and_uses_the_existing_endpoint() | ~73 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | get() → dumps() | ~279 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | "format" → "response_format" | ~24 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | inline fix | ~20 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | "Strict intent contract an" → "Strict intent contract an" | ~22 |
+| 10:08 | Edited src/tests/unit/ai/test_message_classification.py | inline fix | ~22 |
+| 10:08 | Edited src/tests/unit/ai/test_condition_ai.py | 5→6 lines | ~83 |
+| 10:08 | Edited src/tests/unit/ai/test_condition_ai.py | assertIs() → assertEqual() | ~37 |
+| 10:08 | Edited src/tests/unit/ai/test_condition_ai.py | "/v1" → "/chat/completions" | ~23 |
+| 10:09 | Edited src/backend/ai/local_models.py | 2→2 lines | ~24 |
+| 10:09 | Edited src/tests/unit/ai/test_build_hybrid_index.py | "http://host.docker.intern" → "http://host.docker.intern" | ~28 |
+| 10:12 | Edited README.md | inline fix | ~16 |
+| 10:12 | Edited README.md | "gemma3:1b" → "qwen3.5-4b" | ~42 |
+| 10:12 | Edited README.md | "POST /api/classify" → "s server runs only while " | ~36 |
+| 10:12 | Edited README.md | inline fix | ~130 |
+| 10:12 | Edited README.md | inline fix | ~17 |
+| 10:12 | Edited README.md | inline fix | ~19 |
+| 10:12 | Edited README.md | "OLLAMA_API_BASE" → "deepseek-flash" | ~20 |
+| 10:12 | Edited README.md | inline fix | ~27 |
+| 10:12 | Edited README.md | inline fix | ~15 |
+| 10:12 | Edited README.md | inline fix | ~46 |
+| 10:12 | Edited README.md | "ollama pull qwen3-embeddi" → "llama-server" | ~280 |
+| 10:12 | Edited README.md | "OLLAMA_GPU_BUSY" → "LLAMACPP_GPU_BUSY" | ~48 |
+| 10:12 | Edited README.md | inline fix | ~19 |
+| 10:12 | Edited README.md | inline fix | ~18 |
+| 10:12 | Edited README.md | inline fix | ~45 |
+| 10:12 | Edited README.md | inline fix | ~32 |
+| 10:12 | Edited README.md | inline fix | ~102 |
+| 10:12 | Edited README.md | inline fix | ~21 |
+| 10:12 | Edited README.md | inline fix | ~29 |
+| 10:12 | Edited README.md | inline fix | ~67 |
+| 10:12 | Edited README.md | "s model leaves first, a s" → "s model leaves first), an" | ~66 |
+| 10:12 | Edited README.md | inline fix | ~13 |
+| 10:12 | Edited README.md | "MEDICAL_CONDITION_AI_LOCA" → "s server (" | ~45 |
+| 10:12 | Edited README.md | inline fix | ~12 |
+| 10:12 | Edited README.md | inline fix | ~22 |
+| 10:12 | Edited README.md | inline fix | ~30 |
+| 10:12 | Edited README.md | 2→2 lines | ~15 |
+| 10:13 | Edited README.md | 3→3 lines | ~76 |
+| 10:13 | Edited README.md | inline fix | ~23 |
+| 10:13 | Edited README.md | inline fix | ~14 |
+| 10:13 | Edited README.md | inline fix | ~19 |
+| 10:13 | Edited README.md | inline fix | ~50 |
+| 10:13 | Edited README.md | inline fix | ~13 |
+| 10:13 | Edited README.md | — | ~0 |
+| 10:13 | Edited README.md | 2→2 lines | ~27 |
+| 10:13 | Edited README.md | 2→2 lines | ~49 |
+| 10:13 | Edited README.md | 3→2 lines | ~38 |
+| 10:13 | Edited README.md | 3→3 lines | ~58 |
+| 10:13 | Edited README.md | inline fix | ~26 |
+| 10:13 | Edited README.md | inline fix | ~21 |
+| 10:13 | Edited README.md | inline fix | ~13 |
+| 10:13 | Edited README.md | reduced (-9 lines) | ~614 |
+| 10:13 | Edited README.md | "POST /ollama/unload" → "llm-orchestrator" | ~121 |
+| 10:13 | Edited README.md | "POST /ollama/unload" → "LLM_HOST_AGENT_URL" | ~96 |
+| 10:13 | Edited README.md | inline fix | ~43 |
+| 10:13 | Edited README.md | inline fix | ~76 |
+| 10:13 | Edited README.md | inline fix | ~13 |
+| 10:13 | Edited README.md | inline fix | ~114 |
+| 10:13 | Edited README.md | inline fix | ~80 |
+| 10:13 | Edited README.md | 11→7 lines | ~507 |
+| 10:13 | Edited README.md | 3→3 lines | ~312 |
+| 10:13 | Edited README.md | modified it() | ~87 |
+| 10:13 | Edited README.md | inline fix | ~46 |
+| 10:13 | Edited README.md | removed 1 lines | ~6 |
+| 10:13 | Edited README.md | inline fix | ~12 |
+| 10:13 | Edited README.md | 4→3 lines | ~87 |
+| 10:13 | Edited README.md | 2→1 lines | ~46 |
+| 10:13 | Edited README.md | "ollama-qwen3.5:9b" → "vllm-qwen3.5:4b" | ~32 |
+| 10:13 | Edited README.md | inline fix | ~28 |
+| 10:13 | Edited README.md | inline fix | ~17 |
+| 10:13 | Edited README.md | "num_ctx" → "effort" | ~13 |
+| 10:13 | Edited README.md | 2→2 lines | ~88 |
+| 10:13 | Edited README.md | inline fix | ~25 |
+| 10:13 | Edited README.md | inline fix | ~74 |
+| 10:13 | Edited README.md | "ollama-" → "vllm-qwen3.5:4b" | ~95 |
+| 10:13 | Edited README.md | inline fix | ~24 |
+| 10:13 | Edited README.md | inline fix | ~18 |
+| 10:13 | Edited README.md | 3→3 lines | ~206 |
+| 10:13 | Edited README.md | 4→2 lines | ~83 |
+| 10:13 | Edited README.md | inline fix | ~10 |
+| 10:13 | Edited README.md | inline fix | ~24 |
+| 10:13 | Edited README.md | — | ~0 |
+| 10:13 | Edited README.md | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~29 |
+| 10:13 | Edited README.md | removed 7 lines | ~54 |
+| 10:13 | Edited README.md | inline fix | ~25 |
+| 10:13 | Edited README.md | 5→3 lines | ~82 |
+| 10:13 | Edited README.md | — | ~0 |
+| 10:13 | Edited README.md | 2→2 lines | ~51 |
+| 10:13 | Edited README.md | inline fix | ~38 |
+| 10:13 | Edited README.md | inline fix | ~13 |
+| 10:13 | Edited README.md | inline fix | ~35 |
+| 10:13 | Edited README.md | inline fix | ~18 |
+| 10:13 | Edited README.md | inline fix | ~22 |
+| 10:13 | Edited README.md | inline fix | ~17 |
+| 10:13 | Edited README.md | inline fix | ~20 |
+| 10:13 | Edited README.md | inline fix | ~26 |
+| 10:13 | Edited README.md | inline fix | ~32 |
+| 10:13 | Edited README.md | inline fix | ~37 |
+| 10:13 | Edited README.md | inline fix | ~21 |
+| 10:13 | Edited README.md | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~20 |
+| 10:13 | Edited README.md | inline fix | ~23 |
+| 10:14 | Edited README.md | inline fix | ~24 |
+| 10:14 | Edited AGENTS.md | Ollama() → Colibri() | ~46 |
+| 10:14 | Edited AGENTS.md | model() → classifier() | ~67 |
+| 10:14 | Edited AGENTS.md | inline fix | ~18 |
+| 10:14 | Edited AGENTS.md | inline fix | ~23 |
+| 10:14 | Edited AGENTS.md | "llamacpp-qwen3.6:35b-a3b" → "llamacpp-qwen4:35b-a3b" | ~14 |
+| 10:14 | Edited AGENTS.md | modified stops() | ~880 |
+| 10:14 | Edited .claude/rules/compose-models.md | inline fix | ~29 |
+| 10:14 | Edited .claude/skills/medicina-engineering/python-code-review.md | inline fix | ~18 |
+| 10:14 | Edited .claude/skills/medicina-engineering/architecture.md | inline fix | ~24 |
+| 10:14 | Edited .claude/skills/medicina-engineering/architecture.md | inline fix | ~27 |
+| 10:14 | Edited .claude/skills/medicina-engineering/devops-docker-ci.md | 4→3 lines | ~71 |
+| 10:14 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | inline fix | ~28 |
+| 10:14 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | inline fix | ~25 |
+| 10:14 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | 3→3 lines | ~59 |
+| 10:14 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | 8→7 lines | ~170 |
+| 10:15 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | 4→3 lines | ~76 |
+| 10:15 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | "OllamaQueryEmbedding" → "LlamaServerQueryEmbedding" | ~27 |
+| 10:15 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | 2→2 lines | ~49 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~13 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~7 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~32 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~9 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~31 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~32 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~37 |
+| 10:17 | Edited architecture/local-ai-models.drawio | removed 1 lines | ~1 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~23 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~50 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~59 |
+| 10:17 | Edited architecture/local-ai-models.drawio | "relayed calls; host serve" → "relayed calls; host serve" | ~11 |
+| 10:17 | Edited architecture/local-ai-models.drawio | "start/stop, load (Colibri" → "start/stop (Colibri first" | ~10 |
+| 10:17 | Edited architecture/local-ai-models.drawio | "&lt;b&gt;Ollama — Windows" → "&lt;b&gt;llama-server — W" | ~130 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~73 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~13 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~27 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:17 | Edited architecture/local-ai-models.drawio | — | ~0 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~60 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~24 |
+| 10:17 | Edited architecture/local-ai-models.drawio | — | ~0 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:17 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:17 | Edited architecture/README.md | inline fix | ~26 |
+| 10:17 | Edited architecture/README.md | inline fix | ~16 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~94 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~25 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~7 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~11 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~27 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~8 |
+| 10:19 | Edited architecture/local-ai-models.drawio | — | ~0 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~9 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~27 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~20 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~24 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~19 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~13 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~33 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:19 | Edited architecture/local-ai-models.drawio | removed 1 lines | ~4 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~28 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~22 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~28 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~11 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~5 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~19 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~31 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~37 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~24 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~21 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~28 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~13 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~7 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~17 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~17 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~26 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~26 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~8 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~28 |
+| 10:19 | Edited architecture/local-ai-models.drawio | inline fix | ~9 |
+| 10:20 | Edited architecture/local-ai-models.drawio | inline fix | ~6 |
+| 10:20 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 10:20 | Edited architecture/local-ai-models.drawio | inline fix | ~9 |
+| 10:21 | Edited architecture/final-report-generation.drawio | — | ~0 |
+| 10:21 | Edited architecture/final-report-generation.drawio | — | ~0 |
+| 10:21 | Edited architecture/final-report-generation.drawio | inline fix | ~19 |
+| 10:21 | Edited architecture/final-report-generation.drawio | inline fix | ~15 |
+| 10:21 | Edited architecture/final-report-generation.drawio | inline fix | ~42 |
+| 10:21 | Edited architecture/final-report-generation.drawio | inline fix | ~12 |
+| 10:21 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~20 |
+| 10:21 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~37 |
+| 10:21 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~17 |
+| 10:21 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~16 |
+| 10:21 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~18 |
+| 10:21 | Edited architecture/l1-product-rankings.drawio | inline fix | ~48 |
+| 10:21 | Edited architecture/message-classification-plan.drawio | inline fix | ~8 |
+| 10:21 | Edited architecture/message-classification-plan.drawio | inline fix | ~13 |
+| 10:22 | Edited architecture/message-classification-plan.drawio | inline fix | ~5 |
+| 10:22 | Edited architecture/message-classification-plan.drawio | inline fix | ~12 |
+| 10:22 | Edited architecture/message-classification-plan.drawio | inline fix | ~9 |
+| 10:22 | Edited architecture/natural-product-condition-classification.drawio | inline fix | ~12 |
+| 10:22 | Edited architecture/natural-product-condition-classification.drawio | inline fix | ~19 |
+| 10:22 | Edited architecture/natural-product-condition-classification.drawio | inline fix | ~9 |
+| 10:22 | Edited architecture/report-generation-background.drawio | inline fix | ~19 |
+| 10:22 | Edited architecture/report-generation-background.drawio | inline fix | ~11 |
+| 10:22 | Edited architecture/report-generation-background.drawio | inline fix | ~19 |
+| 10:22 | Edited architecture/source-ingestion.drawio | inline fix | ~8 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~9 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~157 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~8 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~41 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~15 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~9 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~63 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~18 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~35 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~11 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~6 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~18 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~15 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~15 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | — | ~0 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~45 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~9 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~28 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~41 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~28 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~48 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~10 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~7 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~9 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~10 |
+| 10:22 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~8 |
+| 10:22 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~11 |
+| 10:22 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~12 |
+| 10:22 | Edited architecture/natural-product-condition-classification.drawio | inline fix | ~10 |
+| 10:24 | Edited src/backend/resources/texts.ro.toml | "Aștept să se elibereze me" → "Aștept să se elibereze me" | ~27 |
+| 10:24 | Edited src/backend/resources/texts.en.toml | "Waiting for memory to fre" → "Waiting for memory to fre" | ~26 |
+| 10:38 | Edited src/backend/ai/classifier_model.py | modified model() | ~97 |
+| 10:38 | Edited src/backend/ai/classifier_model.py | modified _server() | ~302 |
+| 10:38 | Edited src/backend/ai/classifier_model.py | reduced (-7 lines) | ~26 |
+| 10:38 | Edited src/backend/ai/classifier_model.py | 2→1 lines | ~11 |
+| 10:39 | Edited src/backend/ai/condition_ai.py | 11→7 lines | ~73 |
+| 10:39 | Edited src/backend/web/main.py | modified post_condition() | ~137 |
+| 10:39 | Edited src/backend/web/main.py | modified request_scope() | ~42 |
+| 10:39 | Edited src/backend/web/main.py | 4→1 lines | ~19 |
+| 10:39 | Edited src/backend/ai/model_runtime.py | 4→4 lines | ~16 |
+| 10:39 | Edited src/backend/ai/model_runtime.py | modified release_server() | ~54 |
+| 10:39 | Edited src/backend/ai/server_loading.py | 4→4 lines | ~64 |
+| 10:39 | Edited src/backend/ai/server_loading.py | modified use_loader() | ~85 |
+| 10:39 | Edited src/backend/ai/server_loading.py | modified except() | ~52 |
+| 10:39 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~41 |
+| 10:39 | Edited src/scripts/llm_host_agent.py | 2→1 lines | ~29 |
+| 10:39 | Edited README.md | inline fix | ~55 |
+| 10:39 | Edited README.md | "s last call: after the cl" → "GET /api/classifier-model" | ~69 |
+| 10:39 | Edited README.md | inline fix | ~19 |
+| 10:39 | Edited README.md | inline fix | ~23 |
+| 10:39 | Edited AGENTS.md | 3→4 lines | ~95 |
+| 10:40 | Edited architecture/local-ai-models.drawio | inline fix | ~13 |
+| 10:40 | Edited architecture/local-ai-models.drawio | inline fix | ~9 |

@@ -101,9 +101,8 @@ export interface GenerateMessage extends MessageIdentity {
   busy: boolean;
 }
 
-export type ReportModel = "ollama-gemma4:12b" | "ollama-gemma3:1b" | "ollama-qwen3.5:9b" | "ollama-qwen3.5:4b"
-  | "ollama-ministral-3:8b" | "ollama-deepseek-r1:8b" | "vllm-qwen3.5:4b" | "vllm-qwen3.5:9b" | "vllm-gemma4:e2b"
-  | "colibri-qwen3.8-flash-next:125b" | "llamacpp-qwen3.6:35b-a3b" | "deepseek-flash" | "huggingface-deepseek-v4-flash"
+export type ReportModel = "vllm-qwen3.5:4b" | "vllm-qwen3.5:9b" | "vllm-gemma4:e2b"
+  | "colibri-qwen3.8-flash-next:125b" | "llamacpp-qwen4:35b-a3b" | "deepseek-flash" | "huggingface-deepseek-v4-flash"
   | "grok-4.3";
 
 export type ReportEffort = "low" | "medium" | "high";
@@ -823,13 +822,14 @@ export interface EmbeddingModelStatus {
   busy?: boolean;
 }
 
-export type LocalModelRuntime = "ollama" | "vllm" | "colibri" | "llamacpp";
-export type LocalModelRole = "query_embedding" | "classifier" | "report" | "index_embedding" | "translation" | "unknown";
+export type LocalModelRuntime = "vllm" | "colibri" | "llamacpp";
+export type LocalModelRole = "query_embedding" | "classifier" | "report" | "index_embedding" | "translation"
+  | "rankings" | "unknown";
 
 // One local model in memory. The percentages add up to 100, or are both null when the split is
 // unknown; approximate marks an estimate (Colibri, llama.cpp), loading a server that does not answer yet.
 export interface LocalModel {
-  // What an unload names: the Ollama model, the vLLM Compose service, "colibri" or "llamacpp".
+  // What an unload names: the vLLM Compose service, "colibri" or the llama.cpp server's alias.
   id: string;
   name: string;
   runtime: LocalModelRuntime;
@@ -952,7 +952,7 @@ export interface LearningLevelState {
   // While a run of the dossiers prepares them: its step and the step's subjects done of how many
   // (null when the step does not count them); null otherwise.
   preparation?: { step: string; done: number | null; total: number | null } | null;
-  // While a run of the links waits for GPU memory before its KGE training (Ollama already stopped):
+  // While a run of the links waits for GPU memory before its KGE training (llama.cpp already stopped):
   // the free VRAM, what the training needs and the available RAM; null otherwise.
   kgeMemory?: { vramFreeGb: number; vramNeededGb: number; ramAvailableGb: number | null } | null;
   // The newest run that checked the studies of its hypotheses: the hypotheses checked, then the
@@ -1145,7 +1145,7 @@ export interface SendMessageResponse extends ResourceInvalidations {
 
 export interface ClassificationResponse extends SendMessageResponse {
   intent?: "remedii" | "planta" | "diverse" | "email_raport" | "top_plante" | "cunostinte";
-  // The classification needs the local classifier, which Ollama does not hold: nothing was
+  // The classification needs the local classifier, which is not in memory: nothing was
   // classified; load it and ask again.
   loadClassifierModel?: boolean;
 }

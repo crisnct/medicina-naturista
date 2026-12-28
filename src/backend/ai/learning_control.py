@@ -364,7 +364,7 @@ class LearningControl:
             for level in state["levels"]:
                 # The levels built from the corpus, the cloud levels and the safety lists on vLLM
                 # are catalog names; the other models (the
-                # embedder, the host Ollama's tags) have no generation to meter.
+                # embedder, the rankings' llama.cpp tag) have no generation to meter.
                 spec = REPORT_MODELS.get(cast(ReportModel, level["model"]))
                 if (
                     spec is not None

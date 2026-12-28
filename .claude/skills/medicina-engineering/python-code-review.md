@@ -51,7 +51,7 @@ Say "no issues found" when that is the honest answer.
 - A model added anywhere other than `core/report_models.py`, or `owner_only` bypassed.
   Authorization must be enforced server-side **before** job admission, not only in the UI.
 - Classification or condition identification falling back to a cloud provider — it must
-  stay host-Ollama-only and degrade gracefully.
+  stay on the host's local classifier only and degrade gracefully.
 - Report output trusted without `ai/report_validation.py`; dropped citations must still
   mark the report partial.
 - Any phrasing that implies citation checking is clinical validation.

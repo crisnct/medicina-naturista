@@ -1,10 +1,10 @@
 """Life cycle of the `vllm-embed` Compose service for an index build.
 
 The build starts the server only when there is something to embed, waits until it serves the
-model, and stops it afterwards (also after an error or Ctrl+C), so the GPU is free for Ollama
-and the report servers again. Only the `llm-orchestrator` container has Docker access, so the
+model, and stops it afterwards (also after an error or Ctrl+C), so the GPU is free for the
+llama.cpp and report servers again. Only the `llm-orchestrator` container has Docker access, so the
 build asks it over its loopback port (LLM_ORCHESTRATOR_HOST_PORT) instead of calling Docker. The
-orchestrator has the LLM host agent unload the host Ollama models that hold GPU memory before the
+orchestrator has the LLM host agent stop the llama-server that holds the GPU before the
 start; a running vLLM server is an error that names it, and nothing of it is stopped for the
 operator. The server's flags come from `.env` through docker-compose.yaml."""
 
@@ -24,7 +24,7 @@ SERVICE = "vllm-embed"
 _RUNNING_STATES = frozenset({"running", "restarting"})
 _POLL_SECONDS = 3
 # A stop waits for the container's grace period (30 s) before the orchestrator answers; a start
-# first stops a loaded Colibri (up to 120 s) or llama.cpp and unloads Ollama (up to 30 s).
+# first stops a loaded Colibri (up to 120 s) or llama.cpp.
 _ORCHESTRATOR_TIMEOUT = httpx.Timeout(240.0, connect=5.0)
 _PROBE_TIMEOUT = httpx.Timeout(3.0, connect=2.0)
 
@@ -56,13 +56,10 @@ def _orchestrator(method: str, path: str) -> dict[str, Any]:
             "CONTAINER_MISSING": (
                 " Create the container once with `docker compose --profile vllm-embed create`."
             ),
-            "OLLAMA_GPU_BUSY": (
-                " Ollama models still hold the GPU 30 s after the unload request; check `ollama ps`."
-            ),
             "COLIBRI_BUSY": (
                 " The Colibri server on the host did not stop; see C:\\Colibri\\agent.log."
             ),
-            "LLAMACPP_BUSY": (
+            "LLAMACPP_GPU_BUSY": (
                 " The llama.cpp server on the host did not stop; see C:\\Colibri\\agent.log."
             ),
         }
@@ -79,8 +76,8 @@ def _embed_state(status: dict[str, dict[str, dict[str, Any]]]) -> dict[str, Any]
     return status["observed"][SERVICE]
 
 
-# The vLLM servers of this project that hold the GPU. Ollama is left out: the orchestrator has
-# its GPU models unloaded before it starts the server.
+# The vLLM servers of this project that hold the GPU. The GPU's llama-server is left out: the
+# orchestrator has it stopped before it starts the server.
 def gpu_holders(status: dict[str, dict[str, dict[str, Any]]] | None = None) -> list[str]:
     status = status or _status()
     return sorted(

@@ -16,17 +16,11 @@ import { AI_ACTIVITY_LABELS, type GenerationFeedback } from "../lib/generationFe
 
 // Display names are editable; provider routing continues to use the original IDs.
 const MODEL_LABELS = {
-  "ollama-gemma4:12b": "interface.model_gemma4",
-  "ollama-gemma3:1b": "interface.model_gemma3",
-  "ollama-qwen3.5:9b": "interface.model_qwen35_9b",
-  "ollama-qwen3.5:4b": "interface.model_qwen35_4b",
-  "ollama-ministral-3:8b": "interface.model_ministral3",
-  "ollama-deepseek-r1:8b": "interface.model_deepseek_r1",
   "vllm-qwen3.5:4b": "interface.model_vllm_qwen35_4b",
   "vllm-qwen3.5:9b": "interface.model_vllm_qwen35_9b",
   "vllm-gemma4:e2b": "interface.model_vllm_gemma4_e2b",
   "colibri-qwen3.8-flash-next:125b": "interface.model_colibri_qwen38_flash_next",
-  "llamacpp-qwen3.6:35b-a3b": "interface.model_llamacpp_qwen36_35b_a3b",
+  "llamacpp-qwen4:35b-a3b": "interface.model_llamacpp_qwen4_35b_a3b",
   "deepseek-flash": "interface.model_deepseek_flash",
   "huggingface-deepseek-v4-flash": "interface.model_huggingface_deepseek_flash",
   "grok-4.3": "interface.model_grok43",
@@ -58,7 +52,7 @@ export function GeneratePanel({
   message,
   fragments,
   onGenerate,
-  reportModels = ["ollama-gemma4:12b", "ollama-gemma3:1b", "ollama-qwen3.5:9b", "ollama-qwen3.5:4b", "ollama-ministral-3:8b", "ollama-deepseek-r1:8b"],
+  reportModels = ["vllm-qwen3.5:4b"],
   defaultReportModel,
   allowedReportModels = [],
   effortReportModels = [],
@@ -108,7 +102,7 @@ export function GeneratePanel({
   const [typedWorkers, setTypedWorkers] = useState<{ model: ReportModel; value: string } | null>(null);
   const preferredModel = model ?? defaultReportModel ?? reportModels[0];
   const selectedModel = reportModels.includes(preferredModel)
-    ? preferredModel : reportModels[0] ?? "ollama-gemma4:12b";
+    ? preferredModel : reportModels[0] ?? "vllm-qwen3.5:4b";
   const effort = typedEffort?.model === selectedModel
     ? typedEffort.value : reportModelDetails?.defaultEfforts[selectedModel] ?? "low";
   const contextTokens = reportModelDetails?.contextTokens[selectedModel];

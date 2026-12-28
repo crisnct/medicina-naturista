@@ -3,13 +3,12 @@
 Standard library only, because it runs unbuilt in the `llm-orchestrator` Compose service. The app
 reaches it on a network no other container joins, so it needs no credential of its own; its Host
 check and its refusal of browser requests keep web pages out of the host loopback port. Every
-start first has the LLM host agent (src/scripts/llm_host_agent.py) stop the Colibri and llama.cpp
-servers and unload the host Ollama models that hold GPU memory, because vLLM exits on startup when
-it cannot allocate its share. It never calls Ollama itself.
+start first has the LLM host agent (src/scripts/llm_host_agent.py) stop the Colibri server and the
+llama.cpp server on the GPU, because vLLM exits on startup when it cannot allocate its share.
 
 It is also the app's only way to the host agent: /host-agent/<path> relays a fixed list of the
-agent's endpoints (Colibri, llama.cpp and the host Ollama), and its changes share the lock of the
-vLLM starts.
+agent's endpoints (Colibri and llama.cpp among them), and its changes share the lock of the vLLM
+starts.
 """
 
 from __future__ import annotations
@@ -57,12 +56,9 @@ DOCKER_TIMEOUT_SECONDS = STOP_GRACE_SECONDS + 30
 # gets that long and a margin.
 COLIBRI_STATUS_TIMEOUT_SECONDS = 15.0
 COLIBRI_STOP_TIMEOUT_SECONDS = 120.0
-# The agent waits up to 30 s for the Ollama models to leave the GPU, after requests of up to 10 s.
-OLLAMA_UNLOAD_TIMEOUT_SECONDS = 60.0
 # The host agent's endpoints the app may call, as /host-agent<path> here: Colibri's status, memory
-# check, start and stop, llama.cpp's status, start and stop, the stop, start, unload and load of
-# the host Ollama, the release of one Ollama model, the loaded models, the knowledge build's
-# state, start, stop, order, pause, resume
+# check, start and stop, llama.cpp's status, start and stop, the loaded models, the knowledge
+# build's state, start, stop, order, pause, resume
 # and retry (a links build waiting for GPU memory measures again), the source ingestion's state, start
 # and stop, and the source files of the corpus with their hashes.
 HOST_AGENT_PREFIX = "/host-agent"
@@ -80,12 +76,6 @@ HOST_AGENT_RELAY = frozenset(
         ("GET", "/llamacpp/status"),
         ("POST", "/llamacpp/start"),
         ("POST", "/llamacpp/stop"),
-        ("POST", "/ollama/stop"),
-        ("POST", "/ollama/start"),
-        ("POST", "/ollama/unload"),
-        ("POST", "/ollama/unload?all=1"),
-        ("POST", "/ollama/load"),
-        ("POST", "/ollama/release"),
         ("GET", "/knowledge"),
         ("POST", "/knowledge/start"),
         ("POST", "/knowledge/stop"),
@@ -101,15 +91,15 @@ HOST_AGENT_RELAY = frozenset(
         ("GET", "/corpus"),
     }
 )
-# The agent's /check runs `coli plan` (up to 180 s); /ollama/load first stops Colibri (up to 75 s),
-# waits up to 60 s for Ollama to start and up to 180 s for the model to load.
+# The agent's /check runs `coli plan` (up to 180 s); /llamacpp/start first stops Colibri (up to
+# 75 s).
 HOST_AGENT_RELAY_TIMEOUT_SECONDS = 330.0
 # The build's and the ingestion's state are snapshots the agent answers in milliseconds; a rare
 # connection stalls for 35-70 s while the others pass (2026-12-17), longer than the app's 30 s. Such
 # a read gets a short timeout and one more try on a new connection, both inside the app's 30 s.
 QUICK_READS = frozenset({"/knowledge", "/ingest"})
 QUICK_READ_TIMEOUT_SECONDS = 10.0
-# The largest body relayed to the agent (a load request is a few hundred bytes).
+# The largest body relayed to the agent (a knowledge request is a few hundred bytes).
 HOST_AGENT_MAX_BODY_BYTES = 16384
 
 
@@ -214,22 +204,15 @@ def relay_host_agent(method: str, path: str, body: bytes = b"") -> tuple[int, by
     return status, reply
 
 
-# A model left on the GPU makes the vLLM server exit on startup, so a start is refused when the
-# agent reports models still loaded (409). Without an agent, or with one that does not answer,
-# there is no host Ollama that could be released through it.
-def unload_ollama() -> None:
-    if _host_agent() is None:
-        return
+def _stop_host_server(name: str, path: str, code: str, body: bytes = b"") -> None:
     try:
-        status, body = _agent_call("POST", "/ollama/unload", OLLAMA_UNLOAD_TIMEOUT_SECONDS)
+        status, _ = _agent_call("POST", path, COLIBRI_STOP_TIMEOUT_SECONDS, body)
     except OrchestratorError:
-        return
-    if status == 409:
-        raise OrchestratorError(409, "OLLAMA_GPU_BUSY")
+        status = 503
     if status != 200:
-        logger.warning("ollama_unload_skipped status=%s", status)
-        return
-    logger.info("ollama_unloaded")
+        logger.error("%s_stop_failed status=%s", name, status)
+        raise OrchestratorError(409, code)
+    logger.info("%s_stopped", name)
 
 
 # Without an agent there is no Colibri or llama.cpp to stop, and one that does not answer has not
@@ -237,25 +220,15 @@ def unload_ollama() -> None:
 def stop_host_servers() -> None:
     if _host_agent() is None:
         return
-    for name, status_path, stop_path in (
-        ("colibri", "/status", "/stop"),
-        ("llamacpp", "/llamacpp/status", "/llamacpp/stop"),
-    ):
-        try:
-            status, body = _agent_call("GET", status_path, COLIBRI_STATUS_TIMEOUT_SECONDS)
-            running = status == 200 and bool(json.loads(body or b"{}").get("running"))
-        except (OrchestratorError, ValueError, AttributeError):
-            return
-        if not running:
-            continue
-        try:
-            status, _ = _agent_call("POST", stop_path, COLIBRI_STOP_TIMEOUT_SECONDS)
-        except OrchestratorError:
-            status = 503
-        if status != 200:
-            logger.error("%s_stop_failed status=%s", name, status)
-            raise OrchestratorError(409, f"{name.upper()}_BUSY")
-        logger.info("%s_stopped", name)
+    try:
+        status, body = _agent_call("GET", "/status", COLIBRI_STATUS_TIMEOUT_SECONDS)
+        running = status == 200 and bool(json.loads(body or b"{}").get("running"))
+    except (OrchestratorError, ValueError, AttributeError):
+        return
+    if running:
+        _stop_host_server("colibri", "/stop", "COLIBRI_BUSY")
+    # {} stops the GPU's llama-server only; the CPU servers stay.
+    _stop_host_server("llamacpp", "/llamacpp/stop", "LLAMACPP_GPU_BUSY", b"{}")
 
 
 def start_service(service: str) -> dict[str, Any]:
@@ -273,7 +246,6 @@ def start_service(service: str) -> dict[str, Any]:
         raise OrchestratorError(409, "ANOTHER_SERVER_RUNNING")
     if everything[service]["state"] not in {"running", "restarting"}:
         stop_host_servers()
-        unload_ollama()
     status, _ = _docker("POST", f"/containers/{quote(_container_name(service))}/start")
     if status not in {204, 304}:
         logger.error("docker_start_failed service=%s status=%s", service, status)

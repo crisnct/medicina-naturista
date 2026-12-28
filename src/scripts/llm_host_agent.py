@@ -1,12 +1,10 @@
-"""Windows host agent for the local LLMs: Colibri, llama.cpp, the host Ollama and the knowledge build.
+"""Windows host agent for the local LLMs: Colibri, llama.cpp and the knowledge build.
 
-For Colibri: memory status, `coli plan` checks, start and stop of the server. For llama.cpp: start
-and stop of llama-server (/llamacpp/...). Only one of the two runs: each start stops the other.
-For Ollama: stop and start of its process tree, the load of a model (Colibri's model leaves first,
-and llama.cpp's before a load on the GPU; the agent itself always stays), and the unload of the
-models that hold GPU memory, which the llm-orchestrator asks for before every vLLM start, and the
-release of one model (the app's classifier). For all of them: the loaded models and their RAM/VRAM
-split (GET /models). For the multilevel knowledge: the
+For Colibri: memory status, `coli plan` checks, start and stop of the server. For llama.cpp: start,
+stop and status of the llama-server processes (/llamacpp/...): one model at a time on the GPU port
+and, on their own ports, the CPU servers of the classifier and of the question embedder. Colibri
+does not run beside them: its start stops them all, and each llama-server start stops Colibri. For
+both: the loaded models and their RAM/VRAM (GET /models). For the multilevel knowledge: the
 levels' build (scripts/build_knowledge.py in the repository's virtual environment), one level at a
 time with the others queued, its graceful stop, and its pause during a local report (/knowledge).
 For the app's sources: the ingestion of one uploaded batch (scripts/ingest_sources.py, /ingest),
@@ -69,16 +67,7 @@ WSL_RELEASE_SCRIPT = (
 # `wsl` and `coli plan` then hung until their timeouts (2026-11-26).
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
-OLLAMA_BASE_URL = "http://127.0.0.1:11434"
-OLLAMA_START_SECONDS = 60.0
-# A model left on the GPU makes a vLLM server exit on startup; the orchestrator refuses the start
-# when the models are still loaded after this long.
-OLLAMA_UNLOAD_SECONDS = 30.0
-OLLAMA_POLL_SECONDS = 2.0
-OLLAMA_REQUEST_TIMEOUT_SECONDS = 10.0
-# A model read from a cold disk; the question embedder takes ~3.5 s from the page cache.
-OLLAMA_LOAD_TIMEOUT_SECONDS = 180.0
-# The largest request body the agent reads (a load request is a few hundred bytes).
+# The largest request body the agent reads (a knowledge request is a few hundred bytes).
 MAX_BODY_BYTES = 16384
 # One expert slot per layer is tiny next to the dense part and the runtime; the server also keeps
 # a margin outside its budget. Together they are about this much on top of dense + runtime.
@@ -114,17 +103,50 @@ PREFIX_STORE_MIB = 512
 VRAM_HEADROOM_GB = 0.5
 # The Colibri engine process (coli.cmd starts Python, which starts it); it holds the model's RAM.
 COLIBRI_ENGINE_IMAGE = "qwen38.exe"
-# llama-server with Qwen 3.6 35B-A3B (plan 2026-12-22), as measured in its F0 on the 12 GB GPU: two
-# slots of 32,768 tokens, every layer on the GPU with the experts in RAM (--fit, on by default) and
-# the MTP head of the model file drafting tokens. The app's catalog holds the same numbers: change
-# both together. The thinking limit here is the server's default; each request sends its own.
 LLAMACPP_ENGINE_IMAGE = "llama-server.exe"
-LLAMACPP_ALIAS = "qwen3.6-35b-a3b"
-LLAMACPP_SLOTS = 2
-LLAMACPP_SLOT_TOKENS = 32768
-LLAMACPP_THINKING_TOKENS = 3000
-# More threads changed the speed within its noise, so the other cores stay free.
-LLAMACPP_THREADS = 8
+# The report model, the one a start without a name asks for.
+LLAMACPP_ALIAS = "qwen4-35b-a3b"
+
+
+@dataclass(frozen=True)
+class LlamaModel:
+    # The GGUF file in llamacpp_models_dir and the server's options for it.
+    file: str
+    options: str
+    # A CPU server's own port; None is the GPU port (llamacpp_port), which holds one model at a time.
+    cpu_port: int | None = None
+
+
+# The llama-server models (plans 2026-12-22 and 2026-12-28), by the name each server gives its
+# model. On the GPU port, one at a time: the reports' Qwen4 35B-A3B (two slots of 32,768 tokens,
+# its per-layer embeddings on the CPU, the MTP head drafting; the app's catalog holds the same
+# numbers, change both together; each request sends its own thinking limit) and the rankings' model.
+# On the CPU, each on its own port beside the GPU's: the classifier and the question embedder, which
+# stay until a report takes their memory.
+LLAMACPP_MODELS = {
+    LLAMACPP_ALIAS: LlamaModel(
+        "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "--ctx-size 65536 --parallel 2 --threads 8 --cache-type-k q8_0 --cache-type-v q8_0 "
+        "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp "
+        "--spec-draft-n-max 2 --min-p 0.01 --presence-penalty 1.5 --reasoning-budget 3000 "
+        "--no-mmproj --no-ui --no-slots",
+    ),
+    "qwen3.5-9b": LlamaModel(
+        "Qwen3.5-9B-ollama.gguf",
+        "--ctx-size 32768 --parallel 1 --reasoning off --no-mmproj --no-ui --no-slots",
+    ),
+    "qwen3.5-4b": LlamaModel(
+        "Qwen3.5-4B-ollama.gguf",
+        "--device none --ctx-size 32768 --parallel 1 --reasoning off --no-mmproj --no-ui --no-slots",
+        cpu_port=8013,
+    ),
+    "qwen3-embedding-4b": LlamaModel(
+        "Qwen3-Embedding-4B-Q8_0.gguf",
+        "--device none --embedding --ctx-size 1024 --batch-size 1024 --ubatch-size 1024 "
+        "--parallel 1 --no-ui --no-slots",
+        cpu_port=8014,
+    ),
+}
 PREFILL_ROW_KIB = 270
 PREFILL_WORKSPACE_MIB_PER_ROW = 0.5
 COLIBRI_PREFILL_WORKSPACE_MIB = 64
@@ -249,15 +271,14 @@ class AgentConfig:
     cap: int = 0
     # Where Colibri keeps the prompts it read between runs (Q38_PREFIX_DISK).
     prefix_dir: Path = Path(r"C:\Colibri\prefix-cache")
-    # The Ollama install whose processes a Colibri report stops (its tray app restarts it).
-    ollama_dir: Path = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama"
     # Q38_PREFILL_BATCH_ROWS of the engine; 0 leaves Colibri's own 32.
     prefill_rows: int = 0
-    # The llama.cpp build's folder, its model, port and log (plan 2026-12-22).
+    # The llama.cpp build's folder, the GPU port and its log (plan 2026-12-22), and the folder of
+    # the models' files (LLAMACPP_MODELS).
     llamacpp_dir: Path = Path(r"D:\llama.cpp\b13599")
-    llamacpp_model: Path = Path(r"D:\llama.cpp\models\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf")
     llamacpp_port: int = 8012
     llamacpp_log_file: Path = Path(r"D:\llama.cpp\serve.log")
+    llamacpp_models_dir: Path = Path(r"C:\llama.cpp")
 
     @property
     def coli(self) -> Path:
@@ -357,9 +378,9 @@ def gpu_usage() -> dict[str, float | None]:
     }
 
 
-# The working set of every process with this image name, in GB; None when none runs or tasklist
-# fails. Its memory column is "12,345 K" or "12.345 K" depending on the locale.
-def process_memory_gb(image: str) -> float | None:
+# The working set of every process with this image name, or of the one with `pid`, in GB; None when
+# none runs or tasklist fails. Its memory column is "12,345 K" or "12.345 K" depending on the locale.
+def process_memory_gb(image: str, pid: int | None = None) -> float | None:
     try:
         output = subprocess.run(
             ["tasklist", "/FI", f"IMAGENAME eq {image}", "/FO", "CSV", "/NH"],
@@ -377,7 +398,11 @@ def process_memory_gb(image: str) -> float | None:
     kib = 0
     for line in output.splitlines():
         fields = [field.strip('"') for field in line.split('","')]
-        if len(fields) >= 5 and fields[0].lower() == image.lower():
+        if (
+            len(fields) >= 5
+            and fields[0].lower() == image.lower()
+            and (pid is None or fields[1] == str(pid))
+        ):
             digits = re.sub(r"\D", "", fields[4])
             kib += int(digits) if digits else 0
     return round(kib / 1024**2, 1) if kib else None
@@ -484,6 +509,17 @@ def _healthy(port: int) -> bool:
         return False
 
 
+# The name the server on this port gives its model; None while it loads or when it gives none.
+def _served_alias(port: int) -> str | None:
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/v1/models", timeout=HEALTH_TIMEOUT_SECONDS
+        ) as response:
+            return str(json.loads(response.read())["data"][0]["id"])
+    except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
 # Windows 11 slows down a process without a window (pdf_paddle_worker.run_at_full_speed), and
 # llama-server computes the model's experts on the CPU. The choice is per process, so the agent
 # makes it for the server it starts.
@@ -504,40 +540,29 @@ def _run_at_full_speed(pid: int) -> None:
     kernel.CloseHandle(ctypes.c_void_p(handle))
 
 
-# No monitoring of the slots, which shows other requests' prompts. No --cors-origins: any value
-# also refuses the app, which reaches the server as host.docker.internal (403, 2026-12-22). No
-# mmap: the experts read once into RAM left 7 GB free instead of 1.6, with the same speed
-# (2026-12-22).
-def llamacpp_command(config: AgentConfig) -> list[str]:
+def llamacpp_port(config: AgentConfig, alias: str) -> int:
+    return LLAMACPP_MODELS[alias].cpu_port or config.llamacpp_port
+
+
+def llamacpp_model_file(config: AgentConfig, alias: str) -> Path:
+    return config.llamacpp_models_dir / LLAMACPP_MODELS[alias].file
+
+
+# Loopback only. No monitoring of the slots, which shows other requests' prompts. No
+# --cors-origins: any value also refuses the app, which reaches the server as host.docker.internal
+# (403, 2026-12-22).
+def llamacpp_command(config: AgentConfig, alias: str) -> list[str]:
     return [
         str(config.llama_server),
         "--model",
-        str(config.llamacpp_model),
+        str(llamacpp_model_file(config, alias)),
         "--alias",
-        LLAMACPP_ALIAS,
+        alias,
         "--host",
         "127.0.0.1",
         "--port",
-        str(config.llamacpp_port),
-        "--ctx-size",
-        str(LLAMACPP_SLOTS * LLAMACPP_SLOT_TOKENS),
-        "--parallel",
-        str(LLAMACPP_SLOTS),
-        "--cache-type-k",
-        "q8_0",
-        "--cache-type-v",
-        "q8_0",
-        "--load-mode",
-        "none",
-        "--threads",
-        str(LLAMACPP_THREADS),
-        "--spec-type",
-        "draft-mtp",
-        "--reasoning-budget",
-        str(LLAMACPP_THINKING_TOKENS),
-        "--no-mmproj",
-        "--no-ui",
-        "--no-slots",
+        str(llamacpp_port(config, alias)),
+        *LLAMACPP_MODELS[alias].options.split(),
     ]
 
 
@@ -547,8 +572,10 @@ class Agent:
         self._process: subprocess.Popen[bytes] | None = None
         # The VRAM this agent gave the running Colibri (CUDA_EXPERT_GB); None when it started none.
         self._colibri_vram_gb: float | None = None
-        self._llamacpp: subprocess.Popen[bytes] | None = None
-        # The VRAM in use before this agent started llama.cpp; None when it started none.
+        # The llama-server processes this agent started, by port, each with its model's name.
+        self._llamacpp: dict[int, tuple[str, subprocess.Popen[bytes]]] = {}
+        # The VRAM in use before this agent started the GPU's llama-server; None when it started
+        # none.
         self._vram_before_llamacpp: float | None = None
         # One change at a time: a start must not race the stop of the same server. Reentrant,
         # because a start stops the other server under it.
@@ -619,7 +646,8 @@ class Agent:
         with self.change_lock:
             if self.running():
                 return {"state": "running"}
-            self.stop_llamacpp()
+            # Colibri's experts need the RAM, the CPU servers' too.
+            self.stop_llamacpp(every=True)
             plan = self.check()
             if not plan["planValid"]:
                 raise AgentError(409, "INSUFFICIENT_RESOURCES")
@@ -724,35 +752,61 @@ class Agent:
             logger.info("server_stopped")
             return {"state": "stopped"}
 
-    # A server started before this agent (by hand, or by an agent that restarted) listens too.
-    def llamacpp_running(self) -> bool:
-        process = self._llamacpp
-        return (process is not None and process.poll() is None) or _listening(
-            self.config.llamacpp_port
-        )
+    # The GPU port and the CPU servers' ports.
+    def _llamacpp_ports(self) -> list[int]:
+        return list(dict.fromkeys(llamacpp_port(self.config, alias) for alias in LLAMACPP_MODELS))
 
+    # The process this agent started on a port, while it runs.
+    def _llamacpp_process(self, port: int) -> subprocess.Popen[bytes] | None:
+        started = self._llamacpp.get(port)
+        return started[1] if started is not None and started[1].poll() is None else None
+
+    # The model of the server on a port: the one this agent started there, or what a server started
+    # before it (by hand, or by an agent that restarted) names itself; None when neither is known.
+    def _llamacpp_on(self, port: int) -> str | None:
+        if self._llamacpp_process(port) is not None:
+            return self._llamacpp[port][0]
+        return _served_alias(port) if _listening(port) else None
+
+    # "running" and "healthy" at the top are the GPU port's, whatever model is on it.
     def llamacpp_status(self) -> dict[str, Any]:
-        healthy = _healthy(self.config.llamacpp_port)
-        return {"running": healthy or self.llamacpp_running(), "healthy": healthy}
+        on_port = {port: self._llamacpp_on(port) for port in self._llamacpp_ports()}
+        servers: dict[str, dict[str, bool]] = {}
+        for alias in LLAMACPP_MODELS:
+            port = llamacpp_port(self.config, alias)
+            running = on_port[port] == alias
+            servers[alias] = {"running": running, "healthy": running and _healthy(port)}
+        port = self.config.llamacpp_port
+        running = on_port[port] is not None or _listening(port)
+        return {"running": running, "healthy": running and _healthy(port), "servers": servers}
 
-    # Colibri and the Ollama models on the GPU leave first. There is no memory test (decision D6 of
-    # plan 2026-12-22): with too little RAM the server pages and is slow.
-    def start_llamacpp(self) -> dict[str, Any]:
+    # A running Colibri and another model on the same port leave first. There is no memory test
+    # (decision D6 of plan 2026-12-22): with too little RAM the server pages and is slow.
+    def start_llamacpp(self, model: str = LLAMACPP_ALIAS) -> dict[str, Any]:
+        port = llamacpp_port(self.config, model)
         with self.change_lock:
-            if self.llamacpp_running():
-                return {"state": "running"}
-            if not self.config.llama_server.is_file() or not self.config.llamacpp_model.is_file():
+            if self._llamacpp_on(port) == model:
+                return {"state": "running" if _listening(port) else "starting"}
+            if (
+                not self.config.llama_server.is_file()
+                or not llamacpp_model_file(self.config, model).is_file()
+            ):
                 raise AgentError(502, "LLAMACPP_NOT_INSTALLED")
             if self.running():
                 self.stop()
-            _evict_ollama(set(), ram=False, vram=True, wait=True)
-            release_wsl_cache()
-            self._vram_before_llamacpp = gpu_usage()["vramUsedGb"]
-            self.config.llamacpp_log_file.parent.mkdir(parents=True, exist_ok=True)
-            log = self.config.llamacpp_log_file.open("wb")
+            self._stop_llamacpp_port(port)
+            log_file = self.config.llamacpp_log_file
+            if port == self.config.llamacpp_port:
+                release_wsl_cache()
+                self._vram_before_llamacpp = gpu_usage()["vramUsedGb"]
+            else:
+                # Each CPU server keeps its own log beside the GPU's.
+                log_file = log_file.with_name(f"{log_file.stem}-{model}{log_file.suffix}")
+            log_file.parent.mkdir(parents=True, exist_ok=True)
+            log = log_file.open("wb")
             try:
-                self._llamacpp = subprocess.Popen(
-                    llamacpp_command(self.config),
+                process = subprocess.Popen(
+                    llamacpp_command(self.config, model),
                     stdout=log,
                     stderr=subprocess.STDOUT,
                     stdin=subprocess.DEVNULL,
@@ -760,52 +814,55 @@ class Agent:
                     creationflags=CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
                 )
             except OSError as exc:
-                logger.error("llamacpp_start_failed type=%s", type(exc).__name__)
+                logger.error("llamacpp_start_failed model=%s type=%s", model, type(exc).__name__)
                 raise AgentError(502, "LLAMACPP_START_FAILED") from None
             finally:
                 log.close()
-            _run_at_full_speed(self._llamacpp.pid)
-            logger.info("llamacpp_starting pid=%s", self._llamacpp.pid)
+            self._llamacpp[port] = (model, process)
+            _run_at_full_speed(process.pid)
+            logger.info("llamacpp_starting model=%s pid=%s", model, process.pid)
             return {"state": "starting"}
 
-    # llama-server keeps no state to save, so it is ended at once; Windows frees its memory with it.
-    def stop_llamacpp(self) -> dict[str, Any]:
+    # The GPU server; with `model`, that model's server if it is the one on its port; with `every`,
+    # all of them.
+    def stop_llamacpp(self, model: str | None = None, every: bool = False) -> dict[str, Any]:
         with self.change_lock:
-            if not self.llamacpp_running():
-                return {"state": "stopped"}
-            if self._llamacpp is not None and self._llamacpp.poll() is None:
-                self._llamacpp.kill()
-            self._llamacpp = None
-            if _listening(self.config.llamacpp_port):
-                self._kill_under(self.config.llamacpp_dir)
-            deadline = time.monotonic() + STOP_WAIT_SECONDS
-            while _listening(self.config.llamacpp_port):
-                if time.monotonic() >= deadline:
-                    raise AgentError(502, "LLAMACPP_STOP_FAILED")
-                time.sleep(0.5)
-            self._vram_before_llamacpp = None
-            logger.info("llamacpp_stopped")
+            if every:
+                ports = self._llamacpp_ports()
+            elif model is None:
+                ports = [self.config.llamacpp_port]
+            else:
+                port = llamacpp_port(self.config, model)
+                ports = [port] if self._llamacpp_on(port) == model else []
+            for port in ports:
+                self._stop_llamacpp_port(port)
             return {"state": "stopped"}
 
+    # llama-server keeps no state to save, so it is ended at once; Windows frees its memory with it.
+    def _stop_llamacpp_port(self, port: int) -> None:
+        process = self._llamacpp_process(port)
+        self._llamacpp.pop(port, None)
+        if process is not None:
+            process.kill()
+        elif not _listening(port):
+            return
+        if _listening(port):
+            self._kill_listener(port)
+        deadline = time.monotonic() + STOP_WAIT_SECONDS
+        while _listening(port):
+            if time.monotonic() >= deadline:
+                raise AgentError(502, "LLAMACPP_STOP_FAILED")
+            time.sleep(0.5)
+        if port == self.config.llamacpp_port:
+            self._vram_before_llamacpp = None
+        logger.info("llamacpp_stopped port=%s", port)
+
     # What the local models hold right now, for the app's window of loaded models; reads only,
-    # so it takes no lock. Ollama's own split is exact. Colibri's and llama.cpp's are estimates:
-    # Windows gives no GPU memory per process. Colibri's VRAM is the allowance this agent gave it,
-    # llama.cpp's what the GPU holds more than before its start; their RAM is the engine's working
-    # set. For a server this agent did not start the VRAM is not known.
+    # so it takes no lock. The figures are estimates: Windows gives no GPU memory per process.
+    # Colibri's VRAM is the allowance this agent gave it, the GPU llama-server's what the GPU holds
+    # more than before its start; RAM is each engine's working set. For a server this agent did not
+    # start neither is known for llama.cpp, nor the VRAM for Colibri.
     def models(self) -> dict[str, Any]:
-        ollama: list[dict[str, Any]] = []
-        try:
-            for item in _ollama_json("/api/ps").get("models") or []:
-                ollama.append(
-                    {
-                        "name": str(item["name"]),
-                        "size": int(item.get("size") or 0),
-                        "sizeVram": int(item.get("size_vram") or 0),
-                    }
-                )
-        except (OSError, ValueError, KeyError, TypeError):
-            # A stopped Ollama holds no model; a reply it cannot parse is reported as none too.
-            ollama = []
         healthy = self.healthy()
         starting = self._process is not None and self._process.poll() is None
         colibri: dict[str, Any] | None = None
@@ -816,19 +873,26 @@ class Agent:
                 "vramGb": self._colibri_vram_gb,
             }
         gpu = gpu_usage()
-        llamacpp: dict[str, Any] | None = None
-        if self.llamacpp_running():
-            used, before = gpu["vramUsedGb"], self._vram_before_llamacpp
-            llamacpp = {
-                "loading": not _healthy(self.config.llamacpp_port),
-                "ramGb": process_memory_gb(LLAMACPP_ENGINE_IMAGE),
-                "vramGb": None
-                if used is None or before is None
-                else round(max(used - before, 0.0), 1),
-            }
+        used, before = gpu["vramUsedGb"], self._vram_before_llamacpp
+        llamacpp: list[dict[str, Any]] = []
+        for port in self._llamacpp_ports():
+            model = self._llamacpp_on(port)
+            if model is None:
+                continue
+            process = self._llamacpp_process(port)
+            ram: float | None = None
+            vram: float | None = None
+            if process is not None:
+                ram = process_memory_gb(LLAMACPP_ENGINE_IMAGE, process.pid)
+                if port != self.config.llamacpp_port:
+                    vram = 0.0
+                elif used is not None and before is not None:
+                    vram = round(max(used - before, 0.0), 1)
+            llamacpp.append(
+                {"model": model, "loading": not _healthy(port), "ramGb": ram, "vramGb": vram}
+            )
         ram_used, ram_total = ram_usage_gb()
         return {
-            "ollama": ollama,
             "colibri": colibri,
             "llamacpp": llamacpp,
             **gpu,
@@ -852,165 +916,16 @@ class Agent:
         request.unlink(missing_ok=True)
         logger.info("graceful_stop seconds=%.1f", time.monotonic() - started)
 
-    def ollama_running(self) -> bool:
-        try:
-            with urllib.request.urlopen(
-                f"{OLLAMA_BASE_URL}/api/version", timeout=HEALTH_TIMEOUT_SECONDS
-            ) as reply:
-                return reply.status == 200
-        except (urllib.error.URLError, OSError, ValueError):
-            return False
-
-    # A vLLM server exits on startup when it cannot allocate its share of the GPU, and an Ollama
-    # report with another model needs it too, so the orchestrator and the app ask for this first.
-    # The model that embeds questions runs on the CPU (size_vram 0) and stays loaded, unless
-    # every_model asks for it too: the app's fallback before Colibri, when Ollama could not be
-    # stopped. An Ollama that does not answer holds nothing that could be released through it, so
-    # it is skipped; models still loaded after the wait are refused.
-    def unload_ollama(self, every_model: bool = False) -> dict[str, Any]:
-        with self.change_lock:
-            try:
-                models = _ollama_models(every_model)
-                for model in models:
-                    _ollama_json("/api/generate", {"model": model, "keep_alive": 0})
-                deadline = time.monotonic() + OLLAMA_UNLOAD_SECONDS
-                remaining = models
-                while remaining:
-                    if time.monotonic() >= deadline:
-                        logger.error("ollama_unload_timeout models=%s", ",".join(remaining))
-                        raise AgentError(409, "OLLAMA_GPU_BUSY")
-                    time.sleep(OLLAMA_POLL_SECONDS)
-                    remaining = _ollama_models(every_model)
-            except (OSError, ValueError, KeyError, TypeError) as exc:
-                logger.warning("ollama_unload_skipped type=%s", type(exc).__name__)
-                return {"state": "skipped"}
-            logger.info(
-                "ollama_unloaded every_model=%s models=%s", every_model, ",".join(models) or "none"
-            )
-            return {"state": "free", "unloaded": models}
-
-    # One model leaves Ollama, whatever memory it holds: the app's classifier, after the last call
-    # of a message. Ollama unloads it once its requests end; nothing waits for that. An Ollama
-    # that does not answer holds nothing to release.
-    def release_ollama(self, model: str) -> dict[str, Any]:
-        with self.change_lock:
-            try:
-                _ollama_json("/api/generate", {"model": model, "keep_alive": 0})
-            except urllib.error.HTTPError as exc:
-                logger.warning("ollama_release_failed model=%s status=%s", model, exc.code)
-                return {"state": "skipped"}
-            except (OSError, ValueError) as exc:
-                logger.warning("ollama_release_skipped model=%s type=%s", model, type(exc).__name__)
-                return {"state": "skipped"}
-            logger.info("ollama_released model=%s", model)
-            return {"state": "released"}
-
-    # Ollama keeps its server and every model runner in this process tree; a Colibri report needs
-    # their RAM. The reply says whether it ran, so the app restarts it only in that case.
-    def stop_ollama(self) -> dict[str, Any]:
-        with self.change_lock:
-            was_running = self.ollama_running()
-            self._kill_under(self.config.ollama_dir)
-            deadline = time.monotonic() + STOP_WAIT_SECONDS
-            while self.ollama_running():
-                if time.monotonic() >= deadline:
-                    raise AgentError(502, "OLLAMA_STOP_FAILED")
-                time.sleep(0.5)
-            logger.info("ollama_stopped was_running=%s", was_running)
-            return {"state": "stopped", "wasRunning": was_running}
-
-    # Started through Explorer, as a click would: the tray app then reads the user's OLLAMA_*
-    # variables and does not belong to this agent, so restarting the agent leaves it running.
-    # A loaded Colibri is stopped first: Ollama's models need the RAM and VRAM it holds, and beside
-    # them Windows paged Colibri out entirely while it sat idle (2026-11-26).
-    def start_ollama(self) -> dict[str, Any]:
-        if self.running():
-            self.stop()
-        with self.change_lock:
-            if self.ollama_running():
-                return {"state": "running"}
-            app = self.config.ollama_dir / "ollama app.exe"
-            if not app.is_file():
-                raise AgentError(502, "OLLAMA_NOT_INSTALLED")
-            try:
-                subprocess.Popen(
-                    ["explorer.exe", str(app)],
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    creationflags=CREATE_NO_WINDOW,
-                )
-            except OSError as exc:
-                logger.error("ollama_start_failed type=%s", type(exc).__name__)
-                raise AgentError(502, "OLLAMA_START_FAILED") from None
-            deadline = time.monotonic() + OLLAMA_START_SECONDS
-            while not self.ollama_running():
-                if time.monotonic() >= deadline:
-                    raise AgentError(504, "OLLAMA_START_TIMEOUT")
-                time.sleep(1.0)
-            logger.info("ollama_started")
-            return {"state": "running"}
-
-    # The app's only way to load a model in Ollama. Colibri's model leaves first (the agent itself
-    # stays): the Ollama model needs the RAM and VRAM it holds. A stopped Ollama is started, then
-    # the model is loaded with the options its requests use, so Ollama does not load it again for
-    # them. One model per memory: the Ollama models in the memory it needs leave first, except
-    # `protect` (see _evict_ollama). A model already loaded is left as it is, and so is Colibri.
-    def load_ollama(self, request: OllamaLoad) -> dict[str, Any]:
-        try:
-            if self.ollama_running() and request.model in _ollama_models(every_model=True):
-                return {"state": "loaded"}
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
-        if self.running():
-            self.stop()
-        self.start_ollama()
-        payload: dict[str, Any] = {"model": request.model, "options": request.options}
-        if request.keep_alive is not None:
-            payload["keep_alive"] = request.keep_alive
-        if request.api == "embed":
-            payload["input"] = []
-        keep = {
-            *_names(request.model),
-            *(name for item in request.protect for name in _names(item)),
-        }
-        # Where Ollama will put it: num_gpu 0 keeps a model on the CPU, anything else goes to the
-        # GPU first. The models in that memory leave before it loads.
-        on_cpu = request.options.get("num_gpu") == 0
-        started = time.monotonic()
-        with self.change_lock:
-            if not on_cpu:
-                self.stop_llamacpp()
-            _evict_ollama(keep, ram=on_cpu, vram=not on_cpu, wait=True)
-            try:
-                _ollama_json(f"/api/{request.api}", payload, OLLAMA_LOAD_TIMEOUT_SECONDS)
-            except urllib.error.HTTPError as exc:
-                logger.error("ollama_load_failed model=%s status=%s", request.model, exc.code)
-                if exc.code == 404:
-                    raise AgentError(404, "OLLAMA_MODEL_NOT_FOUND") from None
-                raise AgentError(502, "OLLAMA_LOAD_FAILED") from None
-            except (OSError, ValueError) as exc:
-                logger.error(
-                    "ollama_load_failed model=%s type=%s", request.model, type(exc).__name__
-                )
-                raise AgentError(502, "OLLAMA_LOAD_FAILED") from None
-            # A GPU model that did not fit spills into RAM: the models there leave too.
-            if not on_cpu and _ollama_placements().get(request.model, (False, False))[0]:
-                _evict_ollama(keep, ram=True, vram=False, wait=False)
-        logger.info(
-            "ollama_model_loaded model=%s api=%s seconds=%.1f",
-            request.model,
-            request.api,
-            time.monotonic() - started,
-        )
-        return {"state": "loaded"}
-
-    def _kill_under(self, folder: Path) -> None:
-        quoted = str(folder).replace("'", "''")
+    # A server an earlier agent (or the admin) started: the process that listens on the port, only
+    # if it runs from this llama.cpp build, so another program's server is never ended.
+    def _kill_listener(self, port: int) -> None:
+        quoted = str(self.config.llamacpp_dir).replace("'", "''")
         script = (
-            "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and "
-            f"$_.ExecutablePath.StartsWith('{quoted}\\', 'OrdinalIgnoreCase') }} | "
-            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+            f"Get-NetTCPConnection -LocalPort {int(port)} -State Listen -ErrorAction "
+            "SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction "
+            "SilentlyContinue } | Where-Object { $_.Path -and "
+            f"$_.Path.StartsWith('{quoted}\\', 'OrdinalIgnoreCase') }} | "
+            "Stop-Process -Force -ErrorAction SilentlyContinue"
         )
         subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
@@ -2316,131 +2231,36 @@ def _parse_sizes(raw: Any, levels: Any) -> dict[str, int]:
     return sizes
 
 
-def _ollama_json(
-    path: str,
-    payload: dict[str, Any] | None = None,
-    timeout: float = OLLAMA_REQUEST_TIMEOUT_SECONDS,
-) -> dict[str, Any]:
-    data = None if payload is None else json.dumps(payload).encode()
-    request = urllib.request.Request(
-        f"{OLLAMA_BASE_URL}{path}", data=data, method="GET" if data is None else "POST"
-    )
-    request.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read() or b"{}")
-
-
-@dataclass(frozen=True)
-class OllamaLoad:
-    model: str
-    # "embed" for an embedding model, "generate" for a chat model; both load without input.
-    api: str
-    keep_alive: int | str | None
-    options: dict[str, Any]
-    # Models that must stay loaded: the one a running report uses.
-    protect: tuple[str, ...] = ()
-
-
-_MODEL_NAME_RE = re.compile(r"^[\w.:/-]{1,200}$")
-
-
-# The body of POST /ollama/load: {"model", "api", "keepAlive"?, "options"?, "protect"?}; anything
-# else is refused, so the agent only ever sends Ollama a load it understands.
-def parse_load(body: bytes) -> OllamaLoad:
+def _request_object(body: bytes) -> dict[str, Any]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
         raise AgentError(400, "BAD_REQUEST") from None
     if not isinstance(data, dict):
         raise AgentError(400, "BAD_REQUEST")
-    model, api = data.get("model"), data.get("api")
-    keep_alive, options = data.get("keepAlive"), data.get("options") or {}
-    protect = data.get("protect") or []
-    valid = (
-        isinstance(model, str)
-        and _MODEL_NAME_RE.match(model) is not None
-        and api in {"embed", "generate"}
-        and (
-            keep_alive is None
-            or (isinstance(keep_alive, int) and not isinstance(keep_alive, bool))
-            or (isinstance(keep_alive, str) and len(keep_alive) <= 20)
-        )
-        and isinstance(options, dict)
-        and len(options) <= 16
-        and all(
-            isinstance(key, str) and isinstance(value, (int, float, bool))
-            for key, value in options.items()
-        )
-        and isinstance(protect, list)
-        and len(protect) <= 8
-        and all(isinstance(item, str) and _MODEL_NAME_RE.match(item) for item in protect)
-    )
-    if not valid:
-        raise AgentError(400, "BAD_REQUEST")
-    return OllamaLoad(str(model), str(api), keep_alive, dict(options), tuple(protect))
+    return data
 
 
-# The body of POST /ollama/release: {"model"}; anything else is refused.
-def parse_release(body: bytes) -> str:
-    try:
-        data = json.loads(body or b"{}")
-    except ValueError:
-        raise AgentError(400, "BAD_REQUEST") from None
-    model = data.get("model") if isinstance(data, dict) else None
-    if not isinstance(model, str) or _MODEL_NAME_RE.match(model) is None:
+# The body of POST /llamacpp/start: {"model"}, or none for the report model.
+def parse_llamacpp_start(body: bytes) -> str:
+    data = _request_object(body)
+    model = data.get("model", LLAMACPP_ALIAS)
+    if set(data) - {"model"} or not isinstance(model, str) or model not in LLAMACPP_MODELS:
         raise AgentError(400, "BAD_REQUEST")
     return model
 
 
-# A model name as /api/ps may list it: Ollama names a model without a tag `<name>:latest`.
-def _names(model: str) -> tuple[str, ...]:
-    return (model,) if ":" in model.rsplit("/", 1)[-1] else (model, f"{model}:latest")
-
-
-# Where each loaded model sits: (holds RAM, holds VRAM).
-def _ollama_placements() -> dict[str, tuple[bool, bool]]:
-    placements: dict[str, tuple[bool, bool]] = {}
-    for item in _ollama_json("/api/ps").get("models") or []:
-        size, vram = int(item.get("size") or 0), int(item.get("size_vram") or 0)
-        placements[str(item["name"])] = (size > vram, vram > 0)
-    return placements
-
-
-# One model per memory: before a load, the loaded models in the RAM or VRAM it needs leave, except
-# `keep`. With `wait` the load waits up to OLLAMA_UNLOAD_SECONDS for that memory; a model still
-# there after it, or an Ollama that does not answer, only logs: the load goes on.
-def _evict_ollama(keep: set[str], *, ram: bool, vram: bool, wait: bool) -> list[str]:
-    try:
-        victims = [
-            name
-            for name, (in_ram, in_vram) in _ollama_placements().items()
-            if name not in keep and ((ram and in_ram) or (vram and in_vram))
-        ]
-        for name in victims:
-            _ollama_json("/api/generate", {"model": name, "keep_alive": 0})
-        deadline = time.monotonic() + OLLAMA_UNLOAD_SECONDS
-        remaining = victims
-        while wait and remaining:
-            if time.monotonic() >= deadline:
-                logger.warning("ollama_evict_timeout models=%s", ",".join(remaining))
-                break
-            time.sleep(OLLAMA_POLL_SECONDS)
-            loaded = _ollama_placements()
-            remaining = [name for name in victims if name in loaded]
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        logger.warning("ollama_evict_skipped type=%s", type(exc).__name__)
-        return []
-    if victims:
-        logger.info("ollama_evicted models=%s ram=%s vram=%s", ",".join(victims), ram, vram)
-    return victims
-
-
-# The loaded models that hold GPU memory, or all of them with every_model.
-def _ollama_models(every_model: bool) -> list[str]:
-    models = _ollama_json("/api/ps").get("models") or []
-    return [
-        str(item["name"]) for item in models if every_model or int(item.get("size_vram") or 0) > 0
-    ]
+# The body of POST /llamacpp/stop, as the arguments of Agent.stop_llamacpp: none or {} stops the GPU
+# server, {"model"} that model's server if it is the one that runs, {"all": true} every server.
+def parse_llamacpp_stop(body: bytes) -> tuple[str | None, bool]:
+    data = _request_object(body)
+    if not data:
+        return None, False
+    if set(data) == {"all"} and data["all"] is True:
+        return None, True
+    if set(data) == {"model"}:
+        return parse_llamacpp_start(body), False
+    raise AgentError(400, "BAD_REQUEST")
 
 
 def _handler(
@@ -2510,21 +2330,16 @@ def _handler(
                 "/check": agent.check,
                 "/start": agent.start,
                 "/stop": agent.stop,
-                "/llamacpp/start": agent.start_llamacpp,
-                "/llamacpp/stop": agent.stop_llamacpp,
-                "/ollama/stop": agent.stop_ollama,
-                "/ollama/start": agent.start_ollama,
-                "/ollama/unload": agent.unload_ollama,
-                "/ollama/unload?all=1": lambda: agent.unload_ollama(every_model=True),
                 "/knowledge/pause": knowledge.pause,
                 "/knowledge/pause?force=1": lambda: knowledge.pause(force=True),
                 "/knowledge/resume": knowledge.resume,
                 "/knowledge/retry": knowledge.retry,
                 "/ingest/stop": knowledge.ingest.stop,
             }
+            # The llama.cpp changes may come without a body; the others need one.
+            optional_body = {"/llamacpp/start", "/llamacpp/stop"}
             with_body = {
-                "/ollama/load",
-                "/ollama/release",
+                *optional_body,
                 "/knowledge/start",
                 "/knowledge/stop",
                 "/knowledge/order",
@@ -2533,11 +2348,14 @@ def _handler(
             }
             if self.path in with_body:
                 length = int(self.headers.get("Content-Length") or 0)
-                if not 0 < length <= MAX_BODY_BYTES:
+                shortest = 0 if self.path in optional_body else 1
+                if not shortest <= length <= MAX_BODY_BYTES:
                     return self._reply(400, {"error": "BAD_REQUEST"})
                 body = self.rfile.read(length)
-                if self.path == "/ollama/release":
-                    return self._dispatch(lambda: agent.release_ollama(parse_release(body)))
+                if self.path == "/llamacpp/start":
+                    return self._dispatch(lambda: agent.start_llamacpp(parse_llamacpp_start(body)))
+                if self.path == "/llamacpp/stop":
+                    return self._dispatch(lambda: agent.stop_llamacpp(*parse_llamacpp_stop(body)))
                 if self.path == "/knowledge/start":
                     return self._dispatch(lambda: knowledge.start(*parse_knowledge(body)))
                 if self.path == "/ingest/start":
@@ -2546,9 +2364,7 @@ def _handler(
                     return self._dispatch(lambda: knowledge.set_shutdown(parse_shutdown(body)))
                 if self.path == "/knowledge/stop":
                     return self._dispatch(lambda: self._stop_knowledge(body))
-                if self.path == "/knowledge/order":
-                    return self._dispatch(lambda: knowledge.reorder(parse_knowledge_order(body)))
-                return self._dispatch(lambda: agent.load_ollama(parse_load(body)))
+                return self._dispatch(lambda: knowledge.reorder(parse_knowledge_order(body)))
             action = actions.get(self.path)
             if action is None:
                 return self._reply(404, {"error": "NOT_FOUND"})
@@ -2614,15 +2430,10 @@ def _arguments() -> tuple[AgentConfig, Path, KnowledgeJobs]:
     parser.add_argument("--cap", type=int, default=DEFAULT_CAP)
     parser.add_argument("--prefix-dir", type=Path, default=Path(r"C:\Colibri\prefix-cache"))
     parser.add_argument("--prefill-rows", type=int, default=DEFAULT_PREFILL_ROWS)
-    parser.add_argument(
-        "--ollama-dir",
-        type=Path,
-        default=Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama",
-    )
     parser.add_argument("--llamacpp-dir", type=Path, default=AgentConfig.llamacpp_dir)
-    parser.add_argument("--llamacpp-model", type=Path, default=AgentConfig.llamacpp_model)
     parser.add_argument("--llamacpp-port", type=int, default=AgentConfig.llamacpp_port)
     parser.add_argument("--llamacpp-log-file", type=Path, default=AgentConfig.llamacpp_log_file)
+    parser.add_argument("--llamacpp-models-dir", type=Path, default=AgentConfig.llamacpp_models_dir)
     args = parser.parse_args()
     if args.cap < 0:
         parser.error("--cap must be 0 (Colibri's planner) or a positive number")
@@ -2648,12 +2459,11 @@ def _arguments() -> tuple[AgentConfig, Path, KnowledgeJobs]:
         args.threads,
         args.cap,
         args.prefix_dir,
-        args.ollama_dir,
         args.prefill_rows,
         args.llamacpp_dir,
-        args.llamacpp_model,
         args.llamacpp_port,
         args.llamacpp_log_file,
+        args.llamacpp_models_dir,
     )
     knowledge = KnowledgeJobs(args.repo_dir, args.knowledge_python, args.knowledge_log)
     return config, args.agent_log, knowledge

@@ -1,99 +1,56 @@
-"""The local classifier model (message classification and condition identification) is in Ollama
-only while a message needs it: loaded before its first call, released after its last.
+"""The local classifier model (message classification and condition identification): its
+llama-server is started before the first call that needs it and stays, until a llama.cpp or Colibri
+report takes its memory.
 
-Only in the web app with an orchestrator, where the host agent loads and releases Ollama models
-(backend.ai.ollama_loading). Native runs and the scripts keep OLLAMA_KEEP_ALIVE_SECONDS.
+Only where the host agent starts the servers (backend.ai.server_loading); in native runs the
+server is the operator's.
 """
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
-from typing import Literal
 
-from backend.ai.ollama_loading import (
+from backend.ai.server_loading import (
     LoadResult,
     is_loaded,
     load_through_agent,
     loads_through_agent,
-    release_through_agent,
 )
-from backend.ai.providers import LOCAL_CLASSIFIER_CONTEXT_TOKENS, LOCAL_CLASSIFIER_NUM_GPU
 from backend.config import settings
 from backend.core.errors import ModelLoadRequired
+from backend.core.llama_servers import server_alias
 
-logger = logging.getLogger("naturist.classification")
-
-# The load before a message keeps the model this long at most, in case its call never comes; the
-# classification keeps it as long, for a condition identification that may follow.
-LOAD_KEEP_ALIVE_SECONDS = 120
-# The options of the classifier's requests: another num_ctx or num_gpu would make Ollama load it
-# again. num_gpu 0 keeps it in RAM, so the host agent evicts only the models in RAM for it.
-LOAD_OPTIONS = {"num_ctx": LOCAL_CLASSIFIER_CONTEXT_TOKENS, "num_gpu": LOCAL_CLASSIFIER_NUM_GPU}
-
-Step = Literal["classify", "condition"]
+_ask_before_load: ContextVar[bool] = ContextVar("classifier_model_ask", default=False)
 
 
-@dataclass
-class _Scope:
-    ask_before_load: bool
-    used: bool = False
+def _server() -> str:
+    return server_alias(settings.medical_condition_ai_local_model)
 
 
-_scope: ContextVar[_Scope | None] = ContextVar("classifier_model_scope", default=None)
-
-
-def _model() -> str:
-    return settings.medical_condition_ai_local_model
-
-
-# One request of the chat. With ask_before_load, a classification that needs the model while
-# Ollama does not hold it raises ModelLoadRequired instead of loading it unannounced; `used` says
-# whether the model was called.
+# One request of the chat. With ask_before_load, a classification that needs the model while its
+# server does not run raises ModelLoadRequired instead of starting it unannounced.
 @contextmanager
-def request_scope(*, ask_before_load: bool) -> Iterator[_Scope]:
-    scope = _Scope(ask_before_load)
-    token = _scope.set(scope)
+def request_scope(*, ask_before_load: bool) -> Iterator[None]:
+    token = _ask_before_load.set(ask_before_load)
     try:
-        yield scope
+        yield
     finally:
-        _scope.reset(token)
+        _ask_before_load.reset(token)
 
 
 # Called right before a request to the model.
 def before_call() -> None:
-    scope = _scope.get()
-    if scope is None:
-        return
-    if scope.ask_before_load and loads_through_agent() and not loaded():
+    if _ask_before_load.get() and loads_through_agent() and not loaded():
         raise ModelLoadRequired("classifier")
-    scope.used = True
-
-
-# The keep-alive of a request: the classification keeps the model for a condition identification
-# that may follow, which then releases it. None keeps the configured one.
-def keep_alive(step: Step) -> int | None:
-    if not loads_through_agent():
-        return None
-    return LOAD_KEEP_ALIVE_SECONDS if step == "classify" else 0
 
 
 def loaded() -> bool:
-    return is_loaded(settings.condition_ai_local_base, _model())
+    return is_loaded(settings.condition_ai_local_base, _server())
 
 
-# `busy` while a running report holds the memory it needs (the chat waits); `skipped` leaves the
-# load to the request itself.
+# `busy` while a running llama.cpp report holds the memory it needs (the chat waits); `skipped`
+# leaves the request to what there is.
 def load() -> LoadResult:
-    return load_through_agent(
-        _model(), "generate", LOAD_KEEP_ALIVE_SECONDS, dict(LOAD_OPTIONS), from_chat=True
-    )
-
-
-# After a classification that no condition identification follows.
-def release() -> None:
-    logger.info("classifier_model_release model=%s", _model())
-    release_through_agent(_model())
+    return load_through_agent(settings.condition_ai_local_base, _server(), from_chat=True)

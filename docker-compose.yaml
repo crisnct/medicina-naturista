@@ -50,29 +50,26 @@
       HF_API_BASE: ${HF_API_BASE:-https://router.huggingface.co/v1}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_API_BASE: ${DEEPSEEK_API_BASE:-https://api.deepseek.com}
-      OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434/v1}
       VLLM_API_BASE: ${VLLM_API_BASE:-http://vllm-report:8000/v1}
       LLM_ORCHESTRATOR_URL: ${LLM_ORCHESTRATOR_URL-http://llm-orchestrator:8080}
       VLLM_WARMUP_TIMEOUT_SECONDS: ${VLLM_WARMUP_TIMEOUT_SECONDS:-900}
       # Colibri runs on the Windows host, not in Docker; the LLM host agent (src/scripts/llm_host_agent.py,
-      # started at logon by llm_host_agent_startup.ps1) measures memory and starts or stops it and Ollama.
+      # started at logon by llm_host_agent_startup.ps1) measures memory and starts or stops it and llama.cpp.
       # The app reaches the agent only through llm-orchestrator, which holds LLM_HOST_AGENT_URL.
       COLIBRI_API_BASE: ${COLIBRI_API_BASE:-http://host.docker.internal:8010/v1}
       # llama.cpp's llama-server, on the host as Colibri is and started by the same agent.
       LLAMACPP_API_BASE: ${LLAMACPP_API_BASE:-http://host.docker.internal:8012/v1}
-      OLLAMA_KEEP_ALIVE_SECONDS: ${OLLAMA_KEEP_ALIVE_SECONDS:--1}
-      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
-      OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL: ${OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL:-}
-      MEDICAL_CONDITION_AI_LOCAL_MODEL: ${MEDICAL_CONDITION_AI_LOCAL_MODEL:-qwen3.5:4b}
-      REPORT_GENERATION_MODELS: ${REPORT_GENERATION_MODELS:-ollama-gemma3:1b,ollama-gemma4:12b,ollama-ministral-3:8b,ollama-qwen3.5:9b,ollama-qwen3.5:4b,ollama-deepseek-r1:8b,deepseek-flash,huggingface-deepseek-v4-flash,grok-4.3}
+      MEDICAL_CONDITION_AI_LOCAL_MODEL: ${MEDICAL_CONDITION_AI_LOCAL_MODEL:-llamacpp-qwen3.5:4b}
+      REPORT_GENERATION_MODELS: ${REPORT_GENERATION_MODELS:-vllm-qwen3.5:4b,deepseek-flash,huggingface-deepseek-v4-flash,grok-4.3}
       REPORT_GENERATION_BATCH_MAX_TOKENS_BY_MODEL: ${REPORT_GENERATION_BATCH_MAX_TOKENS_BY_MODEL:-}
       REPORT_BATCH_WORKERS: ${REPORT_BATCH_WORKERS:-2}
-      CONDITION_AI_LOCAL_BASE: ${CONDITION_AI_LOCAL_BASE:-http://host.docker.internal:11434/v1}
+      CONDITION_AI_LOCAL_BASE: ${CONDITION_AI_LOCAL_BASE:-http://host.docker.internal:8013/v1}
+      QUERY_EMBEDDING_API_BASE: ${QUERY_EMBEDDING_API_BASE:-http://host.docker.internal:8014/v1}
       CONDITION_AI_TIMEOUT_SECONDS: ${CONDITION_AI_TIMEOUT_SECONDS:-10}
       CONDITION_AI_MAX_OUTPUT_TOKENS: ${CONDITION_AI_MAX_OUTPUT_TOKENS:-300}
       MESSAGE_CLASSIFICATION_TIMEOUT_SECONDS: ${MESSAGE_CLASSIFICATION_TIMEOUT_SECONDS:-10}
       MESSAGE_CLASSIFICATION_MAX_OUTPUT_TOKENS: ${MESSAGE_CLASSIFICATION_MAX_OUTPUT_TOKENS:-300}
-      HERB_ASSOCIATION_AI_BASE: ${HERB_ASSOCIATION_AI_BASE:-http://host.docker.internal:11434/v1}
+      HERB_ASSOCIATION_AI_BASE: ${HERB_ASSOCIATION_AI_BASE:-http://host.docker.internal:8012/v1}
       HERB_ASSOCIATION_AI_MAX_UNITS: ${HERB_ASSOCIATION_AI_MAX_UNITS:-6}
       HERB_ASSOCIATION_AI_MAX_PAIRS: ${HERB_ASSOCIATION_AI_MAX_PAIRS:-20}
       HERB_ASSOCIATION_AI_MAX_INPUT_CHARS: ${HERB_ASSOCIATION_AI_MAX_INPUT_CHARS:-100000}
@@ -80,7 +77,6 @@
       HERB_ASSOCIATION_AI_CONTEXT_TOKENS: ${HERB_ASSOCIATION_AI_CONTEXT_TOKENS:-32768}
       HERB_ASSOCIATION_AI_MAX_OUTPUT_TOKENS: ${HERB_ASSOCIATION_AI_MAX_OUTPUT_TOKENS:-2048}
       HERB_ASSOCIATION_AI_TIMEOUT_SECONDS: ${HERB_ASSOCIATION_AI_TIMEOUT_SECONDS:-900}
-      HERB_ASSOCIATION_AI_KEEP_ALIVE_SECONDS: ${HERB_ASSOCIATION_AI_KEEP_ALIVE_SECONDS:--1}
       HERB_ASSOCIATION_SECTIONS: ${HERB_ASSOCIATION_SECTIONS:-false}
       HERB_ASSOCIATION_BUILD_TIMEOUT_SECONDS: ${HERB_ASSOCIATION_BUILD_TIMEOUT_SECONDS:-7200}
       HERB_ASSOCIATION_AI_MAX_REQUESTS: ${HERB_ASSOCIATION_AI_MAX_REQUESTS:-1000}
@@ -176,13 +172,10 @@
         read_only: true
     tmpfs:
       - /tmp:size=536870912,mode=1777
-    # Host Ollama serves message classification, condition identification, the embedding of
-    # every semantic-search question (qwen3-embedding:4b-q8_0, on the CPU) and, for either
-    # Ollama report choice, report generation. Start it outside Compose.
-    # Set on Windows: OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q4_0,
-    # OLLAMA_NUM_PARALLEL=2, OLLAMA_CONTEXT_LENGTH=262144; then restart Ollama.
-    # For local concurrency, OLLAMA_NUM_PARALLEL must allow REPORT_BATCH_WORKERS requests.
-    # These server settings do not take effect in the app container's environment.
+    # The host's llama.cpp servers (llama-server, started by the LLM host agent) answer the message
+    # classification and condition identification (qwen3.5-4b, port 8013), the embedding of every
+    # semantic-search question (qwen3-embedding-4b, 8014, both on the CPU) and, on the GPU's port
+    # 8012, the rankings' model (qwen3.5-9b) and the llamacpp- report model (qwen4-35b-a3b).
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -194,7 +187,7 @@
   # app (src/scripts/ingest_sources.py starts and stops it through llm-orchestrator). Not started by
   # `docker compose up`: create it once and start it with:
   #   docker compose --profile vllm-translate up -d vllm-translate
-  # Stop Ollama's GPU models and the other vLLM containers first: it takes 10.7 of the 11.2 GiB of the
+  # Stop the GPU's llama-server and the other vLLM containers first: it takes 10.7 of the 11.2 GiB of the
   # RTX 3500 Ada (measured 2026-12-11; 32 sequences at 0.9 leave no KV cache). The scripts send the
   # model card's own prompts as the user message, 12 requests at a time (--max-num-seqs).
   vllm-translate:
@@ -227,9 +220,9 @@
     networks: [internal]
   # Qwen3-Embedding-4B for the index build (src/scripts/build_hybrid_index.py). Not started by
   # `docker compose up`: the build starts it when there is something to embed and stops it
-  # afterwards, because it needs most of the GPU (the orchestrator has the LLM host agent unload the
-  # host Ollama models that hold GPU memory before the start). Questions in the app never use it; the host Ollama embeds
-  # them on the CPU.
+  # afterwards, because it needs most of the GPU (the orchestrator has the LLM host agent stop the
+  # GPU's llama-server before the start). Questions in the app never use it; the host's llama-server
+  # embeds them on the CPU.
   # Create it once: docker compose --profile vllm-embed create
   # The weights are read offline from the shared volume vllm_hf_cache (hub/models--Qwen--Qwen3-Embedding-4B,
   # copied once from ./model_cache): read through the Windows bind mount they took 246 s to load
@@ -280,9 +273,8 @@
   # the loopback port below, the index build on the host can reach it, so the app itself stays without
   # any Docker access. Set LLM_ORCHESTRATOR_URL empty to manage the
   # servers by hand. Before every start it asks the LLM host agent (LLM_HOST_AGENT_URL; empty skips it)
-  # to stop a loaded Colibri server and to unload the host Ollama models that hold GPU memory, and
-  # refuses the start if either still holds the GPU. It never calls Ollama itself. It is also the app's
-  # only way to the host agent: /host-agent/<path> relays a fixed list of the agent's endpoints.
+  # to stop a loaded Colibri server and the GPU's llama-server, and refuses the start if either still
+  # holds the GPU. It is also the app's only way to the host agent: /host-agent/<path> relays a fixed list of the agent's endpoints.
   llm-orchestrator:
     image: python:3.11-slim-bookworm
     container_name: medicina-llm-orchestrator

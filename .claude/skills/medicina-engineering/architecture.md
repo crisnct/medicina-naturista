@@ -62,14 +62,14 @@ runs outside those locks; stable request IDs and active-search checks prevent du
 provider calls; **logical completion and physical worker termination are separate.**
 
 **`message-classification-plan.drawio`** — how one message is routed: accept and capture
-the context revision → determine intent by deterministic shortcut or local Ollama →
+the context revision → determine intent by deterministic shortcut or local classifier →
 validate against catalog guards and strict JSON → clarify or dispatch to exactly one of
 `remedii`, `planta`, `top_plante`, `diverse`, `email_raport`, each with its own outcome
 branch. Three sheets, 112 topics. Its note records that this workbook **replaced the
 former implementation plan with the implemented flow** — the filename still says "plan".
 
 **`chatbot-external-connections.drawio`** — every inbound and outbound connection:
-browser SPA, reverse proxy and optional tunnel, local Ollama in its two AI roles, the
+browser SPA, reverse proxy and optional tunnel, the host's llama.cpp servers in their AI roles, the
 selected report provider, PostgreSQL, in-process session state, local PDF creation,
 Gmail delivery, the local corpus and SQL seeds, the separate index-build command, and
 build-time model acquisition into `model_cache`. Three sheets, 118 topics. Its note is

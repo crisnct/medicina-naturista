@@ -40,10 +40,9 @@ are **absent** from `app.environment` today (the README says `DEPLOYMENT_PROFILE
 added by hand for a public deployment). If a container is ignoring a setting you believe
 is configured, check this list first.
 
-Ollama runs on the **host**, not in Compose, reached through
-`host.docker.internal:host-gateway`. The Windows server-side tuning noted in the compose
-comments (`OLLAMA_FLASH_ATTENTION`, `OLLAMA_KV_CACHE_TYPE`, `OLLAMA_NUM_PARALLEL`,
-`OLLAMA_CONTEXT_LENGTH`) applies to the Ollama process, not to the app container.
+llama.cpp's `llama-server` processes run on the **host**, not in Compose, reached through
+`host.docker.internal:host-gateway`; the LLM host agent starts and stops them, and their options
+are `LLAMACPP_MODELS` in `src/scripts/llm_host_agent.py`, not Compose settings.
 
 For public exposure (Tailscale Funnel): `DEPLOYMENT_PROFILE=public`, `PUBLIC_ORIGIN=https://…`,
 `COOKIE_SECURE=true`, `LOG_FRAGMENT_TEXT=false`, `LOG_AI_RESPONSE_TEXT=false`, and

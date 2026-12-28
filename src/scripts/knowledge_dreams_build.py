@@ -63,7 +63,9 @@ from backend.ai.knowledge_model_edges import read_model_edges
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.ai.knowledge_text import sha256_text
+from backend.ai.model_runtime import use_host_servers
 from backend.config import Settings, configure_settings
+from backend.config import settings as process_settings
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.learning import (
@@ -1117,7 +1119,7 @@ def write_review(repository: KnowledgeRepository, run_id: int) -> Path:
 
 
 # Publication needs every item embedded; an item the CPU embedder could not embed when it was
-# written (Ollama down) or a member carried from a run before the loop embedded (run 69) gets its
+# written (its server down) or a member carried from a run before the loop embedded (run 69) gets its
 # vector here. Returns how many are still without one.
 def _fill_vectors(repository: KnowledgeRepository, run_id: int, embedder: Any | None) -> int:
     rows = repository._connection.execute(
@@ -1273,10 +1275,11 @@ class LoopState:
         self.condition_counts.update(set(member.conditions))
 
 
-# The host Ollama's question model on the CPU (the chat's), so the dedup never competes with
-# vLLM for the GPU; None when Ollama does not answer, and the loop runs without dedup.
+# The question embedder's llama-server on the CPU (the chat's), so the dedup never competes with
+# vLLM for the GPU; None when it does not start or answer, and the loop runs without dedup.
 def _embedder(model_name: str) -> Any | None:
     try:
+        use_host_servers(process_settings)
         embedder = cached_query_model(model_name)
         list(embedder.query_embed(["proba"]))
         return embedder

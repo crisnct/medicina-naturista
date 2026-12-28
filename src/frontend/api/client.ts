@@ -318,7 +318,7 @@ export const api = {
     method: "POST",
     headers: { "X-Context-Revision": String(revision), ...(modelLoaded ? { "X-Classifier-Model-Loaded": "1" } : {}) },
   }),
-  // Whether Ollama holds the local classifier, and its load (it leaves after the message's last call).
+  // Whether the local classifier is in memory, and its load (it leaves after being idle).
   getClassifierModel: () => request<EmbeddingModelStatus>("/api/classifier-model"),
   loadClassifierModel: () => request<EmbeddingModelStatus>("/api/classifier-model/load", { method: "POST" }),
   // Asks the AI for the condition the dictionary does not know; only called
@@ -329,8 +329,8 @@ export const api = {
   }),
   // Slower retrieval step for the health problem/categories the previous
   // message/classification calls stored on the session, when routing permits it.
-  // Before a semantic search: whether Ollama holds the question model, and loading it when it does
-  // not, so the chat can say why the first question after an Ollama restart waits.
+  // Before a semantic search: whether the question model is in memory, and loading it when it is
+  // not, so the chat can say why the first question after its server restarts waits.
   getEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model"),
   loadEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model/load", { method: "POST" }),
   // The admin's studies cache of one source: what it holds, and its invalidation (null: all of it).
@@ -456,7 +456,7 @@ export const api = {
     method: "POST", headers: revision === undefined ? {} : { "X-Context-Revision": String(revision) },
   }),
   // minScore: only fragments whose relevance percent reaches it go to the AI (0 = all).
-  generateReport: (searchId: string, minScore: number, model: ReportModel = "ollama-gemma4:12b", requestId: string = crypto.randomUUID(), effort: ReportEffort = "low", limits?: GenerationLimits) =>
+  generateReport: (searchId: string, minScore: number, model: ReportModel = "vllm-qwen3.5:4b", requestId: string = crypto.randomUUID(), effort: ReportEffort = "low", limits?: GenerationLimits) =>
     request<ReportGeneration>(`/api/searches/${encodeURIComponent(searchId)}/generate`, {
       method: "POST",
       body: JSON.stringify({ minScore, model, effort, requestId, ...limits }),

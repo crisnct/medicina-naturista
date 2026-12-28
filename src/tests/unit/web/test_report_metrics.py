@@ -15,7 +15,7 @@ def web():
     test = support.WebTests()
     test.setUp()
     writer = test.deps.record_report_metrics = Mock(return_value=1)
-    test.deps.ai.provider = SimpleNamespace(model="gemma4:12b", reasoning_effort="medium")
+    test.deps.ai.provider = SimpleNamespace(model="deepseek-flash", reasoning_effort="medium")
     sid, tab = "M" * 43, "metrics-tab01"
     headers = support._headers(sid, tab, True)
     test.client.get("/api/session", headers=headers)
@@ -34,7 +34,7 @@ def test_success_and_repeated_request_poll_download_do_not_duplicate(web):
     url = f"/api/searches/{search}/generate"
     options = {
         "minScore": 0,
-        "model": "ollama-gemma4:12b",
+        "model": "deepseek-flash",
         "effort": "medium",
         "requestId": "metrics-request01",
     }
@@ -117,15 +117,15 @@ def test_queued_report_keeps_model_effort_and_search_from_admission(web):
 
     test.deps.ai.generate = Mock(side_effect=blocked_generate)
     queued_ai = support.FakeAI()
-    queued_ai.provider = SimpleNamespace(model="qwen3.5:4b")
+    queued_ai.provider = SimpleNamespace(model="deepseek-ai/DeepSeek-V4-Flash")
     test.deps.report_clients = {
-        "ollama-gemma4:12b": test.deps.ai,
-        "ollama-qwen3.5:4b": queued_ai,
+        "deepseek-flash": test.deps.ai,
+        "huggingface-deepseek-v4-flash": queued_ai,
     }
     try:
         first = test.client.post(
             f"/api/searches/{search}/generate",
-            json={"model": "ollama-gemma4:12b"},
+            json={"model": "deepseek-flash"},
             headers=headers,
         )
         assert first.status_code == 202 and entered.wait(2)
@@ -135,7 +135,7 @@ def test_queued_report_keeps_model_effort_and_search_from_admission(web):
         second_search = support._by_kind(messages, "generate")["searchId"]
         second = test.client.post(
             f"/api/searches/{second_search}/generate",
-            json={"model": "ollama-qwen3.5:4b", "effort": "medium"},
+            json={"model": "huggingface-deepseek-v4-flash", "effort": "medium"},
             headers=second_headers,
         )
         assert second.status_code == 202 and second.json()["queuePosition"] == 1
@@ -147,4 +147,4 @@ def test_queued_report_keeps_model_effort_and_search_from_admission(web):
     assert writer.call_count == 2
     metrics = writer.call_args.args[0]
     assert metrics.medical_condition == "Raceala"
-    assert metrics.ai_model == "ollama-qwen3.5:4b" and metrics.ai_effort == "medium"
+    assert metrics.ai_model == "huggingface-deepseek-v4-flash" and metrics.ai_effort == "medium"

@@ -16,7 +16,7 @@ from typing import Any, Literal
 
 import httpx
 
-from backend.ai.client import AIUnavailable, OllamaReportClient, ResponsesClient, json_error_details
+from backend.ai.client import AIUnavailable, LocalServerClient, ResponsesClient, json_error_details
 from backend.ai.herb_association_classification import make_client as association_client
 from backend.ai.herb_association_classification import model_digest as association_model_digest
 from backend.ai.herb_association_classification import response_schema
@@ -24,6 +24,7 @@ from backend.ai.herb_product_safety import batch_response_schema
 from backend.ai.index_state import IndexUnavailable
 from backend.config import Settings
 from backend.core.errors import OperationCancelled
+from backend.core.llama_servers import server_alias
 from backend.core.operation_context import (
     OperationBudget,
     ReportActivity,
@@ -51,7 +52,6 @@ FAILURE_REASONS = frozenset(
         "invalid_response",
         "output_limit",
         "context_limit",
-        "model_not_found",
         "provider_failed",
     }
 )
@@ -90,57 +90,29 @@ def emit_index_event(value: dict[str, Any]) -> None:
         print(line, flush=True)
 
 
-# Keep inventory diagnostics outside the classifier's fingerprinted semantic policy.
-def model_digest(settings: Settings) -> str:
-    try:
-        return association_model_digest(settings)
-    except OperationCancelled:
-        logger.info(
-            "ollama_model_inventory_cancelled provider=ollama model=%s",
-            settings.herb_association_ai_model,
-        )
-        raise
-    except Exception as exc:
-        logger.error(
-            "ollama_model_inventory_failed provider=ollama model=%s stage=model_inventory "
-            "type=%s status=%s",
-            settings.herb_association_ai_model,
-            type(exc).__name__,
-            exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None,
-        )
-        raise
+model_digest = association_model_digest
 
 
-# Cleanup owns a short independent budget, even when indexing failed or was cancelled.
+# Cleanup owns a short independent budget, even when indexing failed or was cancelled. The host
+# agent, reached through the orchestrator's published port, stops the rankings' llama-server.
 def release_index_model(settings: Settings) -> None:
     metadata = {"stage": "index_model_release", "model": settings.herb_association_ai_model}
+    url = f"http://127.0.0.1:{settings.llm_orchestrator_host_port}/host-agent/llamacpp/stop"
     try:
         with (
             operation_budget(OperationBudget(time.monotonic() + 30, time.monotonic, lambda: None)),
             httpx.Client(trust_env=False, follow_redirects=False) as http,
         ):
             response = http.post(
-                settings.herb_association_ai_base.removesuffix("/v1") + "/api/generate",
-                json={
-                    "model": settings.herb_association_ai_model,
-                    "keep_alive": 0,
-                    "stream": False,
-                },
+                url,
+                json={"model": server_alias(settings.herb_association_ai_model)},
                 timeout=httpx.Timeout(remaining_timeout(30), connect=remaining_timeout(5)),
             )
             response.raise_for_status()
-            result = response.json()
-            if (
-                not isinstance(result, dict)
-                or result.get("done") is not True
-                or result.get("done_reason") != "unload"
-                or result.get("error")
-            ):
-                raise ValueError("OLLAMA_MODEL_RELEASE_INVALID_RESPONSE")
     except (httpx.HTTPError, ValueError, OperationCancelled) as exc:
         # A cleanup failure must not overwrite the publication outcome or the original error.
         logger.warning(
-            "ollama_model_release_failed provider=ollama model=%s stage=model_release type=%s",
+            "llamacpp_model_release_failed model=%s stage=model_release type=%s",
             settings.herb_association_ai_model,
             type(exc).__name__,
         )
@@ -173,7 +145,7 @@ def strict_json(content: str) -> Any:
 
 
 # This transport policy leaves validated decisions and their semantic cache identities unchanged.
-class IndexClient(OllamaReportClient):
+class IndexClient(LocalServerClient):
     _product_request = False
 
     def complete_json(self, system: str, user: str, max_tokens: int) -> dict[str, Any]:
@@ -193,14 +165,7 @@ def make_client(settings: Settings) -> ResponsesClient:
     with ExitStack() as cleanup:
         template = association_client(settings)
         cleanup.callback(template.close)
-        client = IndexClient(
-            replace(
-                template.provider,
-                stream=True,
-                keep_alive_seconds=settings.herb_association_ai_keep_alive_seconds,
-            ),
-            template.settings,
-        )
+        client = IndexClient(replace(template.provider, stream=True), template.settings)
         client.http.close()
         client.http = template.http
         cleanup.pop_all()
@@ -283,7 +248,7 @@ class BatchTelemetry:
         validation_code = code if code in VALIDATION_CODES else None
         if error is not None and not isinstance(error, OperationCancelled):
             logger.error(
-                "ollama_index_batch_failed provider=ollama model=%s kind=%s batch=%s "
+                "index_batch_failed provider=llamacpp model=%s kind=%s batch=%s "
                 "type=%s reason=%s validation_code=%s",
                 self.metadata.get("model"),
                 self.metadata.get("kind"),
@@ -346,7 +311,6 @@ def index_batch(
         "effective_timeout_seconds": round(timeout, 3),
         "stream": True,
         "think": False,
-        "keep_alive_seconds": settings.herb_association_ai_keep_alive_seconds,
         "fragments": len(units),
         "source_chars": sum(len(unit["text"]) for unit in units.values()),
         "user_payload_chars": len(user),

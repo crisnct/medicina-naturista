@@ -6,7 +6,6 @@ import threading
 import time
 from collections.abc import Callable
 from contextlib import nullcontext
-from dataclasses import replace
 from typing import Any
 
 import psycopg
@@ -17,7 +16,7 @@ from backend.config import Settings, parse_safety_scope, safety_vllm_choice
 from backend.core.errors import ApplicationError, OperationCancelled
 from backend.core.language import language_scope, validate_language
 from backend.core.operation_context import OperationBudget, operation_budget
-from scripts.herb_index_requests import emit_index_event, model_digest
+from scripts.herb_index_requests import emit_index_event
 from scripts.herb_product_safety_extension import ExtensionCoordinator, vllm_digest
 from scripts.herb_safety_index import format_duration, workflow_progress
 
@@ -81,16 +80,9 @@ def run_product_safety_index(
                 language = repository.run_language(publish)
                 # A run records the digest of the model that generated it.
                 choice = safety_vllm_choice(settings)
-                run_digest = (
-                    vllm_digest(choice)
-                    if choice
-                    else model_digest(
-                        replace(
-                            settings,
-                            herb_association_ai_model=settings.herb_safety_generation_model,
-                        )
-                    )
-                )
+                if choice is None:
+                    raise ValueError("HERB_PRODUCT_SAFETY_GENERATION_MODEL_MISSING")
+                run_digest = vllm_digest(choice)
                 with language_scope(validate_language(language)) if language else nullcontext():
                     repository.publish(publish, settings, digest=run_digest)
                 counters.update(run_id=publish, status="published", progress_stage="publication")

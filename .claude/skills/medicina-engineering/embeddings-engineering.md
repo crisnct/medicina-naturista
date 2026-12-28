@@ -28,11 +28,11 @@ runtime dependencies to make a test or a type-check easier.
 model the code understands: `get_profile()` raises on an unknown name rather than
 guessing. An `EmbeddingProfile` carries everything model-dependent — `dimension`,
 `query_template`, `passage_template`, `max_chars` (1400), `overlap_chars` (240) and
-`query_model` (the Ollama tag that embeds questions, `qwen3-embedding:4b-q8_0`).
+`query_model` (the alias of the llama-server that embeds questions, `qwen3-embedding-4b`, a Q8_0 build).
 
 **Asymmetric encoding.** Queries are wrapped in the Qwen instruct template
 (`QWEN_QUERY_TEMPLATE`, deliberately English while the question stays Romanian or English);
-passages get no prefix. Neither vLLM nor Ollama adds the instruction, so the code does.
+passages get no prefix. Neither vLLM nor llama-server adds the instruction, so the code does.
 Changing the template needs no reindex but **does** invalidate retrieval measurements —
 rerun the evaluation.
 
@@ -44,25 +44,23 @@ rerun the evaluation.
   `BATCH_SIZE` (16) windows. `ai/vllm_embed_server.py` asks the `llm-orchestrator` (loopback port
   `LLM_ORCHESTRATOR_HOST_PORT`; only it has Docker access) to start the service when there is
   something to embed, waits for the model and stops it in a `finally`; a busy GPU (a running
-  `medicina-vllm-*` container or an Ollama model that holds the GPU) is the error `VLLM_GPU_BUSY`,
+  `medicina-vllm-*` container, or a GPU llama-server the orchestrator cannot stop) stops the build,
   and there is no fallback. The server flags are fixed in `docker-compose.yaml`
   (`fp8_per_tensor` weights, bf16 for the rest, fp8 KV cache, `--max-model-len 2048`,
   `--gpu-memory-utilization 0.8`).
-- **`OllamaQueryEmbedding`, client of the host Ollama** — every question of the app,
-  `query_embed(texts)`, through `/api/embed` with `num_gpu: 0` and `num_ctx: 1024` (the model runs
-  on the CPU, ~4.3 GB of RAM, so it never competes for the GPU) and `keep_alive` 24 h. It reaches
-  Ollama at `OLLAMA_API_BASE`. If Ollama does not answer, the semantic signal fails with
+- **`LlamaServerQueryEmbedding`, client of the host's llama-server** — every question of the app,
+  `query_embed(texts)`, through `/v1/embeddings`, one text per request, a query above 1,024 tokens
+  cut through `/tokenize` (the model runs on the CPU, port 8014, so it never competes for the GPU).
+  It reaches the server at `QUERY_EMBEDDING_API_BASE` and has the host agent start it when it does
+  not run. If the server does not answer, the semantic signal fails with
   `SEMANTIC_MODEL_UNAVAILABLE` (503); it never degrades to the other signals quietly.
-  `is_query_model()` keeps this model out of `gpu_holders()` and out of the unloading that
-  precedes a local report. `cached_query_model` is `lru_cache`d per process and holds only the
-  HTTP client.
+  `cached_query_model` is `lru_cache`d per process and holds only the HTTP client.
 
 Measured on the RTX 3500 Ada at 55 W: 21 windows/s at 24 requests (~42 min for the whole
 corpus), the same at `--gpu-memory-utilization` 0.45, 0.6 and 0.8 (compute-bound). At 0.9 the VRAM
-filled up, Windows moved part of it to RAM and the build ran 3–8x slower. Questions: p50 0.7 s on
-the CPU through Ollama (Q8_0 GGUF), whose vectors agree with the vLLM fp8 ones of the index to a
-cosine above 0.96 (mean 0.992) with the same nDCG. Another Ollama version or tag of the model
-needs that check again. nDCG@10 (C only) 0.652 against 0.542 for the former 0.6B model.
+filled up, Windows moved part of it to RAM and the build ran 3–8x slower. Questions run on the CPU
+on a Q8_0 GGUF, whose vectors agree with the vLLM fp8 ones of the index to a cosine above 0.96
+(mean 0.992) with the same nDCG. Another file or build of the model needs that check again. nDCG@10 (C only) 0.652 against 0.542 for the former 0.6B model.
 
 ## Chunking and windowing
 
@@ -125,7 +123,7 @@ Embedding bugs are quiet by nature, so this layer is deliberately intolerant:
 - `get_profile()` raises on an unknown model rather than guessing a dimension.
 - `VllmEmbedding` and `running_embedding_server()` refuse to continue when the server cannot
   start or the GPU is busy. A wrong response (count or width of vectors) stops the build; nothing
-  is retried. `OllamaQueryEmbedding` raises `SEMANTIC_MODEL_UNAVAILABLE` for a failed request or
+  is retried. `LlamaServerQueryEmbedding` raises `SEMANTIC_MODEL_UNAVAILABLE` for a failed request or
   a wrong vector count or width.
 - `create_embedding_model()` validates the profile *before* loading anything.
 - `ensure_schema()` raises `INDEX_DIMENSION_CHANGE_REQUIRES_SYNC` rather than altering a
@@ -161,4 +159,4 @@ Incremental by SHA-256; deleted documents are removed. Publication is atomic und
 `INDEX_LOCK` — a failure keeps the previous generation **and** its dimension. `pyahocorasick`
 imports as `ahocorasick` (the builder checks before starting workers). `vllm-embed` reads its
 Hugging Face weights (`models--Qwen--Qwen3-Embedding-4B`) from `model_cache/`, offline; the
-Ollama model is pulled once with `ollama pull qwen3-embedding:4b-q8_0`.
+question embedder's GGUF (`Qwen3-Embedding-4B-Q8_0.gguf`) is in `C:\llama.cpp` on the host.

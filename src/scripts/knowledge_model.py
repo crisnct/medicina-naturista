@@ -1,5 +1,5 @@
-"""The local model the learning levels ask (KnowledgeModel): strict-JSON requests to vLLM or Ollama
-and the vLLM server's life cycle through the llm-orchestrator."""
+"""The local model the learning levels ask (KnowledgeModel): strict-JSON requests to vLLM and the
+server's life cycle through the llm-orchestrator."""
 
 from __future__ import annotations
 
@@ -22,9 +22,8 @@ from scripts.knowledge_signals import BuildStopped, StopSignal
 logger = logging.getLogger("naturist.knowledge")
 
 # Parallel requests to a vLLM server: the --max-num-seqs of vllm-qwen35 (E0 measured 467 tok/s
-# aggregate at 16); Ollama serves one at a time.
+# aggregate at 16).
 VLLM_PARALLEL = 24
-OLLAMA_CONTEXT = 16_384
 REQUEST_TIMEOUT_SECONDS = 900.0
 REQUEST_ATTEMPTS = 3
 RETRY_SECONDS = 5.0
@@ -49,15 +48,14 @@ class Answer:
 
 
 class KnowledgeModel:
-    """The level's local model: requests with a strict JSON schema, by default thinking off and
+    """The level's local vLLM model: requests with a strict JSON schema, by default thinking off and
     temperature 0 (the links' generation samples freely: a temperature, min_p and a thinking budget),
-    and the vLLM server's life cycle through the llm-orchestrator (Ollama loads on the first
-    request)."""
+    and the server's life cycle through the llm-orchestrator."""
 
     def __init__(self, settings: Settings, choice: ReportModel) -> None:
         self.choice = choice
         self.spec = REPORT_MODELS[choice]
-        self.parallel = VLLM_PARALLEL if self.spec.provider == "vllm" else 1
+        self.parallel = VLLM_PARALLEL
         self._settings = settings
         self._client = httpx.Client(
             timeout=httpx.Timeout(REQUEST_TIMEOUT_SECONDS, connect=10.0),
@@ -86,9 +84,9 @@ class KnowledgeModel:
     ) -> Answer:
         return self.complete_many(system, message, schema, max_tokens, sampling, 1)[0]
 
-    # `count` independent answers to one message: one vLLM request (the prompt is read once), or
-    # one Ollama request each. Transport errors are retried a few times; then the run stops
-    # (resumable), nothing is cached. A request the server refuses raises RequestRejected at once.
+    # `count` independent answers to one message: one vLLM request (the prompt is read once).
+    # Transport errors are retried a few times; then the run stops (resumable), nothing is cached.
+    # A request the server refuses raises RequestRejected at once.
     def complete_many(
         self,
         system: str,
@@ -101,11 +99,7 @@ class KnowledgeModel:
         chosen = sampling or Sampling()
         for attempt in range(1, REQUEST_ATTEMPTS + 1):
             try:
-                if self.spec.provider == "vllm":
-                    return self._vllm(system, message, schema, max_tokens, chosen, count)
-                return [
-                    self._ollama(system, message, schema, max_tokens, chosen) for _ in range(count)
-                ]
+                return self._vllm(system, message, schema, max_tokens, chosen, count)
             except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
                 if (
                     isinstance(exc, httpx.HTTPStatusError)
@@ -179,43 +173,6 @@ class KnowledgeModel:
             any(answer.truncated for answer in answers),
         )
         return answers
-
-    def _ollama(
-        self,
-        system: str,
-        message: str,
-        schema: dict[str, Any],
-        max_tokens: int,
-        sampling: Sampling,
-    ) -> Answer:
-        thinking = sampling.thinking_tokens > 0 and self.spec.effort_control == "ollama_think"
-        options: dict[str, Any] = {
-            "temperature": sampling.temperature,
-            "num_ctx": OLLAMA_CONTEXT,
-            "num_predict": max_tokens + (sampling.thinking_tokens if thinking else 0),
-        }
-        if sampling.min_p > 0:
-            options["min_p"] = sampling.min_p
-        payload: dict[str, Any] = {
-            "model": self.spec.model,
-            "stream": False,
-            "format": schema,
-            "keep_alive": self._settings.ollama_keep_alive_seconds,
-            "options": options,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": message},
-            ],
-        }
-        if self.spec.effort_control == "ollama_think":
-            payload["think"] = thinking
-        base = self._settings.ollama_api_base.removesuffix("/v1")
-        response = self._client.post(f"{base}/api/chat", json=payload)
-        response.raise_for_status()
-        body = response.json()
-        truncated = body.get("done_reason") == "length"
-        self._count(body.get("prompt_eval_count", 0), body.get("eval_count", 0), truncated)
-        return Answer(body["message"].get("content") or "", truncated)
 
     def _orchestrator(self, method: str, path: str) -> dict[str, Any]:
         url = f"http://127.0.0.1:{self._settings.llm_orchestrator_host_port}{path}"
